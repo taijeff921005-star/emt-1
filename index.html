@@ -413,6 +413,110 @@
       white-space: nowrap;
     }
 
+    /* 動態題數選擇區 */
+    .practice-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--navy-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .count-picker-wrap {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .count-picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .count-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .count-pill-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .count-pill-btn:hover {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-hover);
+    }
+
+    .count-pill-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .custom-count-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .custom-count-input {
+      width: 82px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+      color: var(--navy-dark);
+      background: #fff;
+    }
+
+    .custom-count-input:focus {
+      outline: 2px solid var(--teal);
+      border-color: var(--teal);
+    }
+
+    .count-empty-hint {
+      color: var(--ems-red);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 6px 0;
+    }
+
     /* 題庫速查列表 */
     .browse-toolbar {
       display: flex;
@@ -1010,17 +1114,27 @@
 
         <div id="chapterGrid" class="chapter-grid"></div>
 
+        <!-- 已選章節總題數與未做題數即時統計 -->
+        <div class="practice-summary-bar">
+          <span id="practiceSummaryText">已選章節共 160 題（其中未做過 160 題）</span>
+          <span class="badge badge-teal">題數選項隨章節自動更新</span>
+        </div>
+
+        <!-- 動態題數選擇區 -->
+        <div class="count-picker-wrap">
+          <div class="count-picker-header">
+            <span>選擇本次練習題數：</span>
+            <div id="practiceCustomWrap" class="custom-count-box">
+              <label for="practiceCustomCount">自訂題數：</label>
+              <input type="number" id="practiceCustomCount" class="custom-count-input" min="1" max="160" value="20">
+              <span>題</span>
+            </div>
+          </div>
+          <div id="practiceCountPills" class="count-pills"></div>
+          <div id="practiceCountEmptyHint" class="count-empty-hint hidden">請先勾選至少一個章節以選擇題數</div>
+        </div>
+
         <div class="settings-box">
-          <label style="font-size:0.92rem; font-weight:700;">
-            練習題數：
-            <select id="practiceCountSelect" class="select-input">
-              <option value="10">10 題</option>
-              <option value="15">15 題</option>
-              <option value="20" selected>20 題</option>
-              <option value="30">30 題</option>
-              <option value="all">全部題目</option>
-            </select>
-          </label>
           <label class="toggle-label">
             <input type="checkbox" id="practiceInstantToggle" checked>
             答題即時顯示詳解
@@ -3177,57 +3291,51 @@
     let userStats = loadUserStats();
     let browseAllExpanded = false;
     let lastWrongQuestions = [];
-
-    let examState = {
-      mode: "mock",
-      instantFeedback: false,
-      shuffleOptions: true,
-      autoRemoveWrong: true,
-      questions: [],
-      currentIndex: 0,
-      answers: {},
-      flagged: new Set(),
-      remainingSec: 3000,
-      elapsedSec: 0,
-      timerId: null,
-      finished: false,
-      lastConfig: null
-    };
+    let practiceSelectedCount = 20;
+    let practiceIsAll = false;
+    const PRACTICE_PRESETS = [5, 10, 15, 20, 30, 50, 80, 100];
 
     /* ==========================================================================
-       三、DOM 參照與通用工具
+       三、DOM 元素參照與測驗狀態
        ========================================================================== */
-    const views = {
-      setup: document.getElementById("setupView"),
-      exam: document.getElementById("examView"),
-      result: document.getElementById("resultView")
-    };
-
     const el = {
+      // Header & Views
       brandHomeBtn: document.getElementById("brandHomeBtn"),
       headerBackBtn: document.getElementById("headerBackBtn"),
+      setupView: document.getElementById("setupView"),
+      examView: document.getElementById("examView"),
+      resultView: document.getElementById("resultView"),
       examStickyBar: document.getElementById("examStickyBar"),
-      dashPracticed: document.getElementById("dashPracticed"),
+
+      // Dashboard
       dashProgressPct: document.getElementById("dashProgressPct"),
+      dashPracticed: document.getElementById("dashPracticed"),
       dashProgressFill: document.getElementById("dashProgressFill"),
       dashBestScore: document.getElementById("dashBestScore"),
       dashAttempts: document.getElementById("dashAttempts"),
       dashWrongCount: document.getElementById("dashWrongCount"),
-      tabWrongPill: document.getElementById("tabWrongPill"),
       resetAllStatsBtn: document.getElementById("resetAllStatsBtn"),
+      tabWrongPill: document.getElementById("tabWrongPill"),
+
       // Mock
       mockPreferUnseen: document.getElementById("mockPreferUnseen"),
       mockShuffleOpts: document.getElementById("mockShuffleOpts"),
       startMockBtn: document.getElementById("startMockBtn"),
+
       // Practice
       chapterGrid: document.getElementById("chapterGrid"),
       selectAllChBtn: document.getElementById("selectAllChBtn"),
       clearAllChBtn: document.getElementById("clearAllChBtn"),
-      practiceCountSelect: document.getElementById("practiceCountSelect"),
+      practiceSummaryText: document.getElementById("practiceSummaryText"),
+      practiceCountPills: document.getElementById("practiceCountPills"),
+      practiceCustomWrap: document.getElementById("practiceCustomWrap"),
+      practiceCustomCount: document.getElementById("practiceCustomCount"),
+      practiceCountEmptyHint: document.getElementById("practiceCountEmptyHint"),
       practiceInstantToggle: document.getElementById("practiceInstantToggle"),
       practiceShuffleToggle: document.getElementById("practiceShuffleToggle"),
       practiceUnseenToggle: document.getElementById("practiceUnseenToggle"),
       startPracticeBtn: document.getElementById("startPracticeBtn"),
+
       // Wrong
       wrongBadgeStatus: document.getElementById("wrongBadgeStatus"),
       wrongAutoRemoveToggle: document.getElementById("wrongAutoRemoveToggle"),
@@ -3235,21 +3343,21 @@
       startWrongBtn: document.getElementById("startWrongBtn"),
       clearWrongBtn: document.getElementById("clearWrongBtn"),
       wrongPreviewList: document.getElementById("wrongPreviewList"),
+
       // Browse
+      toggleAllBrowseAnsBtn: document.getElementById("toggleAllBrowseAnsBtn"),
       browseChapterFilter: document.getElementById("browseChapterFilter"),
       browseSearchInput: document.getElementById("browseSearchInput"),
       browseResultCount: document.getElementById("browseResultCount"),
       browseList: document.getElementById("browseList"),
-      toggleAllBrowseAnsBtn: document.getElementById("toggleAllBrowseAnsBtn"),
-      // Exam
+
+      // Exam Bar & Question
       examModeBadge: document.getElementById("examModeBadge"),
       timerBox: document.getElementById("timerBox"),
       timerDisplay: document.getElementById("timerDisplay"),
       progressFill: document.getElementById("progressFill"),
       progressText: document.getElementById("progressText"),
       mobileSheetBtn: document.getElementById("mobileSheetBtn"),
-      closeSheetBtn: document.getElementById("closeSheetBtn"),
-      sheetCard: document.getElementById("sheetCard"),
       submitExamBtn: document.getElementById("submitExamBtn"),
       qNumberBadge: document.getElementById("qNumberBadge"),
       qChapterBadge: document.getElementById("qChapterBadge"),
@@ -3263,7 +3371,10 @@
       expBodyText: document.getElementById("expBodyText"),
       prevBtn: document.getElementById("prevBtn"),
       nextBtn: document.getElementById("nextBtn"),
+      sheetCard: document.getElementById("sheetCard"),
+      closeSheetBtn: document.getElementById("closeSheetBtn"),
       sheetGrid: document.getElementById("sheetGrid"),
+
       // Result
       scoreRing: document.getElementById("scoreRing"),
       finalScoreNum: document.getElementById("finalScoreNum"),
@@ -3279,6 +3390,7 @@
       retryWrongBtn: document.getElementById("retryWrongBtn"),
       retryExamBtn: document.getElementById("retryExamBtn"),
       backHomeBtn: document.getElementById("backHomeBtn"),
+
       // Modal
       customModal: document.getElementById("customModal"),
       modalTitle: document.getElementById("modalTitle"),
@@ -3287,8 +3399,28 @@
       modalConfirmBtn: document.getElementById("modalConfirmBtn")
     };
 
+    const examState = {
+      active: false,
+      mode: "mock",
+      questions: [],
+      currentIndex: 0,
+      answers: [],
+      flags: [],
+      instantFeedback: false,
+      shuffleOptions: true,
+      autoRemoveWrong: true,
+      timeLimitSeconds: 0,
+      remainingSeconds: 0,
+      elapsedSeconds: 0,
+      timerId: null,
+      lastConfig: null
+    };
+
     const LETTERS = ["A", "B", "C", "D"];
 
+    /* ==========================================================================
+       四、工具函式與自訂對話框 (Modal)
+       ========================================================================== */
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -3298,58 +3430,76 @@
       return copy;
     }
 
-    function pickQuestions(pool, count, preferUnseen) {
-      if (!preferUnseen) {
-        return shuffleArray(pool).slice(0, Math.min(count, pool.length));
-      }
-      const seenSet = new Set(userStats.seenIds);
-      const unseen = shuffleArray(pool.filter(q => !seenSet.has(q.id)));
-      const seen = shuffleArray(pool.filter(q => seenSet.has(q.id)));
-      return [...unseen, ...seen].slice(0, Math.min(count, pool.length));
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = String(Math.floor(s / 60)).padStart(2, "0");
+      const secs = String(s % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
     }
 
-    function formatTime(sec) {
-      const m = Math.floor(Math.max(0, sec) / 60);
-      const s = Math.max(0, sec) % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    function getChapterName(chId) {
+      const found = CHAPTER_LIST.find(c => c.id === chId);
+      return found ? found.name : chId;
     }
 
-    let modalCallback = null;
-    function showModal({ title, body, confirmText = "確認", showCancel = true, onConfirm = null }) {
+    let modalConfirmCallback = null;
+
+    function showModal({ title = "提示", body = "", confirmText = "確認", cancelText = "取消", showCancel = true, onConfirm = null }) {
       el.modalTitle.textContent = title;
       el.modalBody.textContent = body;
       el.modalConfirmBtn.textContent = confirmText;
+      el.modalCancelBtn.textContent = cancelText;
       el.modalCancelBtn.classList.toggle("hidden", !showCancel);
-      modalCallback = onConfirm;
+      modalConfirmCallback = onConfirm;
       el.customModal.classList.remove("hidden");
     }
 
     function closeModal() {
       el.customModal.classList.add("hidden");
-      modalCallback = null;
+      modalConfirmCallback = null;
     }
 
     el.modalCancelBtn.addEventListener("click", closeModal);
     el.modalConfirmBtn.addEventListener("click", () => {
-      const cb = modalCallback;
+      const cb = modalConfirmCallback;
       closeModal();
-      if (cb) cb();
+      if (typeof cb === "function") cb();
+    });
+    el.customModal.addEventListener("click", (e) => {
+      if (e.target === el.customModal) closeModal();
     });
 
     /* ==========================================================================
-       四、視圖切換與主選單初始化
+       五、畫面切換與主選單儀表板
        ========================================================================== */
-    function switchView(name) {
-      Object.keys(views).forEach(k => views[k].classList.toggle("hidden", k !== name));
-      el.examStickyBar.classList.toggle("hidden", name !== "exam");
-      el.headerBackBtn.classList.toggle("hidden", name === "setup");
+    function showView(viewName) {
+      el.setupView.classList.toggle("hidden", viewName !== "setup");
+      el.examView.classList.toggle("hidden", viewName !== "exam");
+      el.resultView.classList.toggle("hidden", viewName !== "result");
+      el.examStickyBar.classList.toggle("hidden", viewName !== "exam");
+      el.headerBackBtn.classList.toggle("hidden", viewName === "setup");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function switchTab(tabName) {
+      document.querySelectorAll(".mode-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["mock", "practice", "wrong", "browse"].forEach(name => {
+        const panel = document.getElementById(`tab-${name}`);
+        if (panel) panel.classList.toggle("hidden", name !== tabName);
+      });
+    }
+
+    document.querySelectorAll(".mode-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
     function renderDashboard() {
-      userStats = loadUserStats();
+      const total = QUESTION_BANK.length;
       const practiced = userStats.seenIds.length;
-      const pct = Math.round((practiced / QUESTION_BANK.length) * 100);
+      const pct = Math.round((practiced / total) * 100);
+
       el.dashPracticed.textContent = practiced;
       el.dashProgressPct.textContent = `${pct}%`;
       el.dashProgressFill.style.width = `${pct}%`;
@@ -3358,9 +3508,150 @@
       el.dashWrongCount.textContent = userStats.wrongIds.length;
       el.tabWrongPill.textContent = userStats.wrongIds.length;
       el.wrongBadgeStatus.textContent = `目前 ${userStats.wrongIds.length} 題錯題`;
+
       el.startWrongBtn.disabled = userStats.wrongIds.length === 0;
       el.clearWrongBtn.disabled = userStats.wrongIds.length === 0;
       renderWrongPreview();
+      updatePracticeCountOptions();
+    }
+
+    function renderWrongPreview() {
+      const wrongQs = QUESTION_BANK.filter(q => userStats.wrongIds.includes(q.id));
+      el.wrongPreviewList.innerHTML = "";
+      if (wrongQs.length === 0) {
+        el.wrongPreviewList.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted); font-weight:600;">目前沒有錯題紀錄，繼續保持！</div>`;
+        return;
+      }
+      wrongQs.forEach((q, idx) => {
+        const item = document.createElement("div");
+        item.className = "browse-item";
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-red">錯題 #${idx + 1}</span>
+            <span class="badge badge-navy">${getChapterName(q.chapter)}</span>
+          </div>
+          <div class="browse-q">${q.question}</div>
+          <div class="browse-ans-box">
+            <strong>正確答案：</strong>${LETTERS[q.answer]}. ${q.options[q.answer]}<br>
+            <span style="color:var(--text-secondary);">${q.explanation}</span>
+          </div>
+        `;
+        el.wrongPreviewList.appendChild(item);
+      });
+    }
+
+    function renderBrowseList() {
+      const chVal = el.browseChapterFilter.value;
+      const keyword = el.browseSearchInput.value.trim().toLowerCase();
+
+      const filtered = QUESTION_BANK.filter(q => {
+        if (chVal !== "all" && q.chapter !== chVal) return false;
+        if (!keyword) return true;
+        const haystack = `${q.question} ${q.options.join(" ")} ${q.explanation} ${q.reference}`.toLowerCase();
+        return haystack.includes(keyword);
+      });
+
+      el.browseResultCount.textContent = `顯示 ${filtered.length} 題`;
+      el.browseList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        el.browseList.innerHTML = `<div style="text-align:center; padding:32px; color:var(--text-muted);">查無符合關鍵字的題目</div>`;
+        return;
+      }
+
+      filtered.forEach((q) => {
+        const div = document.createElement("div");
+        div.className = "browse-item";
+        const optsHtml = q.options.map((opt, i) => `<div><strong>${LETTERS[i]}.</strong> ${opt}</div>`).join("");
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-navy">題號 #${q.id} ・ ${q.chapter}</span>
+            <button type="button" class="btn btn-outline btn-sm toggle-single-ans">${browseAllExpanded ? "收合詳解" : "顯示詳解"}</button>
+          </div>
+          <div class="browse-q">${q.question}</div>
+          <div class="browse-opts">${optsHtml}</div>
+          <div class="browse-ans-box ${browseAllExpanded ? "" : "hidden"}">
+            <div><strong>正確答案：${LETTERS[q.answer]}. ${q.options[q.answer]}</strong></div>
+            <div style="margin-top:4px; color:var(--text-secondary);">${q.explanation}</div>
+          </div>
+        `;
+        const toggleBtn = div.querySelector(".toggle-single-ans");
+        const ansBox = div.querySelector(".browse-ans-box");
+        toggleBtn.addEventListener("click", () => {
+          const isHidden = ansBox.classList.toggle("hidden");
+          toggleBtn.textContent = isHidden ? "顯示詳解" : "收合詳解";
+        });
+        el.browseList.appendChild(div);
+      });
+    }
+
+    /* ==========================================================================
+       六、章節練習動態題數選擇
+       ========================================================================== */
+    function getSelectedPracticePool() {
+      const chIds = Array.from(el.chapterGrid.querySelectorAll("input:checked")).map(cb => cb.value);
+      return QUESTION_BANK.filter(q => chIds.includes(q.chapter));
+    }
+
+    function updatePracticeCountOptions() {
+      const pool = getSelectedPracticePool();
+      const totalAvailable = pool.length;
+      const seenSet = new Set(userStats.seenIds);
+      const unseenAvailable = pool.filter(q => !seenSet.has(q.id)).length;
+
+      el.practiceCountPills.innerHTML = "";
+
+      if (totalAvailable === 0) {
+        el.practiceSummaryText.textContent = "尚未勾選任何章節（共 0 題）";
+        el.practiceCustomWrap.classList.add("hidden");
+        el.practiceCountEmptyHint.classList.remove("hidden");
+        el.startPracticeBtn.disabled = true;
+        return;
+      }
+
+      el.practiceSummaryText.textContent = `已選章節共 ${totalAvailable} 題（其中未做過 ${unseenAvailable} 題）`;
+      el.practiceCustomWrap.classList.remove("hidden");
+      el.practiceCountEmptyHint.classList.add("hidden");
+      el.startPracticeBtn.disabled = false;
+
+      // 若原選定題數超出新的上限，或目前為「全部」狀態，自動對齊為 totalAvailable
+      if (practiceIsAll || practiceSelectedCount > totalAvailable || practiceSelectedCount < 1) {
+        practiceSelectedCount = totalAvailable;
+        practiceIsAll = true;
+      }
+
+      el.practiceCustomCount.min = 1;
+      el.practiceCustomCount.max = totalAvailable;
+      el.practiceCustomCount.value = practiceSelectedCount;
+
+      // 僅顯示嚴格小於 totalAvailable 的預設級距按鈕
+      const validPresets = PRACTICE_PRESETS.filter(n => n < totalAvailable);
+      validPresets.forEach(n => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "count-pill-btn";
+        btn.textContent = `${n} 題`;
+        if (!practiceIsAll && practiceSelectedCount === n) btn.classList.add("active");
+        btn.addEventListener("click", () => {
+          practiceSelectedCount = n;
+          practiceIsAll = false;
+          updatePracticeCountOptions();
+        });
+        el.practiceCountPills.appendChild(btn);
+      });
+
+      // 最後固定加上「全部（X 題）」按鈕
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "count-pill-btn";
+      allBtn.textContent = `全部 (${totalAvailable} 題)`;
+      if (practiceIsAll || practiceSelectedCount === totalAvailable) allBtn.classList.add("active");
+      allBtn.addEventListener("click", () => {
+        practiceSelectedCount = totalAvailable;
+        practiceIsAll = true;
+        updatePracticeCountOptions();
+      });
+      el.practiceCountPills.appendChild(allBtn);
     }
 
     function initChapterUI() {
@@ -3381,7 +3672,10 @@
           </div>
         `;
         const cb = label.querySelector("input");
-        cb.addEventListener("change", () => label.classList.toggle("checked", cb.checked));
+        cb.addEventListener("change", () => {
+          label.classList.toggle("checked", cb.checked);
+          updatePracticeCountOptions();
+        });
         el.chapterGrid.appendChild(label);
 
         // 速查下拉選單
@@ -3392,202 +3686,148 @@
       });
     }
 
-    // 四大模式分頁切換
-    document.querySelectorAll(".mode-tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["mock", "practice", "wrong", "browse"].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
-        });
-        if (target === "browse") renderBrowseList();
-        if (target === "wrong") renderWrongPreview();
-      });
-    });
-
-    function renderWrongPreview() {
-      const wrongQs = QUESTION_BANK.filter(q => userStats.wrongIds.includes(q.id));
-      el.wrongPreviewList.innerHTML = "";
-      if (wrongQs.length === 0) {
-        el.wrongPreviewList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">目前沒有錯題紀錄，繼續保持！</p>`;
-        return;
-      }
-      wrongQs.forEach(q => {
-        const div = document.createElement("div");
-        div.className = "browse-item";
-        div.innerHTML = `
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="badge badge-red">#${q.id}</span>
-            <span class="badge badge-navy">${q.reference}</span>
-          </div>
-          <div class="browse-q">${q.question}</div>
-          <div style="font-size:0.86rem; color:var(--teal); font-weight:700;">正確答案：(${LETTERS[q.answer]}) ${q.options[q.answer]}</div>
-        `;
-        el.wrongPreviewList.appendChild(div);
-      });
-    }
-
-    function renderBrowseList() {
-      const chVal = el.browseChapterFilter.value;
-      const kw = el.browseSearchInput.value.trim().toLowerCase();
-      const filtered = QUESTION_BANK.filter(q => {
-        if (chVal !== "all" && q.chapter !== chVal) return false;
-        if (!kw) return true;
-        return (
-          q.question.toLowerCase().includes(kw) ||
-          q.explanation.toLowerCase().includes(kw) ||
-          q.reference.toLowerCase().includes(kw) ||
-          q.options.some(o => o.toLowerCase().includes(kw))
-        );
-      });
-
-      el.browseResultCount.textContent = `顯示 ${filtered.length} 題`;
-      el.browseList.innerHTML = "";
-
-      if (filtered.length === 0) {
-        el.browseList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:28px;">找不到符合「${kw}」的題目。</p>`;
-        return;
-      }
-
-      filtered.forEach(q => {
-        const item = document.createElement("div");
-        item.className = "browse-item";
-        const optsHtml = q.options.map((o, i) => `<div><strong>(${LETTERS[i]})</strong> ${o}</div>`).join("");
-        item.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span class="badge badge-navy">題號 #${q.id}</span>
-              <span class="badge badge-teal">${q.reference}</span>
-            </div>
-            <button class="btn btn-outline btn-sm toggle-ans-btn">${browseAllExpanded ? "收合詳解" : "查看答案與詳解"}</button>
-          </div>
-          <div class="browse-q">${q.question}</div>
-          <div class="browse-opts">${optsHtml}</div>
-          <div class="browse-ans-box ${browseAllExpanded ? "" : "hidden"}">
-            <div style="font-weight:800; color:var(--teal-hover); margin-bottom:4px;">正確答案：(${LETTERS[q.answer]}) ${q.options[q.answer]}</div>
-            <div style="color:var(--text-secondary);"><strong>詳解：</strong>${q.explanation}</div>
-          </div>
-        `;
-        const btn = item.querySelector(".toggle-ans-btn");
-        const box = item.querySelector(".browse-ans-box");
-        btn.addEventListener("click", () => {
-          const isHidden = box.classList.toggle("hidden");
-          btn.textContent = isHidden ? "查看答案與詳解" : "收合詳解";
-        });
-        el.browseList.appendChild(item);
-      });
-    }
-
-    el.browseChapterFilter.addEventListener("change", renderBrowseList);
-    el.browseSearchInput.addEventListener("input", renderBrowseList);
-    el.toggleAllBrowseAnsBtn.addEventListener("click", () => {
-      browseAllExpanded = !browseAllExpanded;
-      renderBrowseList();
-    });
-
     /* ==========================================================================
-       五、測驗引擎 (啟動、計時、作答、答題卡)
+       七、抽題演算法與測驗核心引擎
        ========================================================================== */
-    function prepareQuestions(rawList, shouldShuffleOpts) {
-      return rawList.map(q => {
-        if (!shouldShuffleOpts) return { ...q, options: [...q.options] };
-        const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
-        const shuffled = shuffleArray(indexed);
-        return {
-          ...q,
-          options: shuffled.map(x => x.text),
-          answer: shuffled.findIndex(x => x.isCorrect)
-        };
-      });
+    function pickQuestions(pool, count, preferUnseen) {
+      const target = Math.min(count, pool.length);
+      if (!preferUnseen) return shuffleArray(pool).slice(0, target);
+
+      const seenSet = new Set(userStats.seenIds);
+      const unseen = shuffleArray(pool.filter(q => !seenSet.has(q.id)));
+      const seen = shuffleArray(pool.filter(q => seenSet.has(q.id)));
+      return [...unseen, ...seen].slice(0, target);
     }
 
-    function startExam(config) {
-      stopTimer();
-      examState.lastConfig = config;
-      examState.mode = config.mode;
-      examState.instantFeedback = Boolean(config.instantFeedback);
-      examState.shuffleOptions = Boolean(config.shuffleOptions);
-      examState.autoRemoveWrong = config.autoRemoveWrong !== undefined ? config.autoRemoveWrong : true;
-      examState.questions = prepareQuestions(config.questions, examState.shuffleOptions);
-      examState.currentIndex = 0;
-      examState.answers = {};
-      examState.flagged = new Set();
-      examState.finished = false;
-      examState.elapsedSec = 0;
+    function pickBalancedMockQuestions(totalCount, preferUnseen) {
+      const selected = [];
+      const selectedIds = new Set();
 
-      if (config.mode === "mock") {
-        examState.remainingSec = 50 * 60;
-        el.examModeBadge.textContent = "正式模擬考";
-        el.examModeBadge.className = "badge badge-red";
-      } else if (config.mode === "wrong") {
-        el.examModeBadge.textContent = "錯題特訓";
-        el.examModeBadge.className = "badge badge-amber";
-      } else {
-        el.examModeBadge.textContent = "章節練習";
-        el.examModeBadge.className = "badge badge-teal";
+      // 依各章節佔比分配題數
+      CHAPTER_LIST.forEach(ch => {
+        const chPool = QUESTION_BANK.filter(q => q.chapter === ch.id);
+        const quota = Math.max(1, Math.round((chPool.length / QUESTION_BANK.length) * totalCount));
+        const picked = pickQuestions(chPool, quota, preferUnseen);
+        picked.forEach(q => {
+          if (!selectedIds.has(q.id)) {
+            selected.push(q);
+            selectedIds.add(q.id);
+          }
+        });
+      });
+
+      // 補足或微調至精確 totalCount 題
+      if (selected.length < totalCount) {
+        const remainPool = QUESTION_BANK.filter(q => !selectedIds.has(q.id));
+        const extra = pickQuestions(remainPool, totalCount - selected.length, preferUnseen);
+        selected.push(...extra);
       }
+      return shuffleArray(selected).slice(0, totalCount);
+    }
+
+    function prepareQuestionInstance(q, shuffleOpts) {
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      const finalOpts = shuffleOpts ? shuffleArray(indexed) : indexed;
+      return {
+        ...q,
+        displayOptions: finalOpts.map(o => o.text),
+        correctIndex: finalOpts.findIndex(o => o.isCorrect)
+      };
+    }
+
+    function startExam({ mode, questions, timeLimitSeconds = 0, instantFeedback = false, shuffleOptions = true, autoRemoveWrong = true }) {
+      stopTimer();
+      const prepared = questions.map(q => prepareQuestionInstance(q, shuffleOptions));
+
+      examState.active = true;
+      examState.mode = mode;
+      examState.questions = prepared;
+      examState.currentIndex = 0;
+      examState.answers = new Array(prepared.length).fill(null);
+      examState.flags = new Array(prepared.length).fill(false);
+      examState.instantFeedback = instantFeedback;
+      examState.shuffleOptions = shuffleOptions;
+      examState.autoRemoveWrong = autoRemoveWrong;
+      examState.timeLimitSeconds = timeLimitSeconds;
+      examState.remainingSeconds = timeLimitSeconds;
+      examState.elapsedSeconds = 0;
+      examState.lastConfig = { mode, timeLimitSeconds, instantFeedback, shuffleOptions, autoRemoveWrong };
+
+      // 更新模式標籤
+      const modeMap = {
+        mock: { text: "正式模擬考", cls: "badge badge-red" },
+        practice: { text: "章節深度練習", cls: "badge badge-teal" },
+        wrong: { text: "錯題特訓", cls: "badge badge-amber" }
+      };
+      const mInfo = modeMap[mode] || modeMap.practice;
+      el.examModeBadge.textContent = mInfo.text;
+      el.examModeBadge.className = mInfo.cls;
 
       el.timerBox.classList.remove("urgent");
-      updateTimerDisplay();
-      startTimer();
+      el.timerDisplay.textContent = timeLimitSeconds > 0 ? formatTime(timeLimitSeconds) : "00:00";
+
+      showView("exam");
       renderQuestion();
-      renderAnswerSheet();
-      switchView("exam");
+      renderSheet();
+      startTimer();
     }
 
     function startTimer() {
       stopTimer();
       examState.timerId = setInterval(() => {
-        examState.elapsedSec++;
-        if (examState.mode === "mock") {
-          examState.remainingSec--;
-          if (examState.remainingSec <= 300) el.timerBox.classList.add("urgent");
-          if (examState.remainingSec <= 0) {
-            updateTimerDisplay();
-            finishExam();
-            return;
+        if (!examState.active) return;
+        examState.elapsedSeconds += 1;
+
+        if (examState.timeLimitSeconds > 0) {
+          examState.remainingSeconds -= 1;
+          el.timerDisplay.textContent = formatTime(examState.remainingSeconds);
+          if (examState.remainingSeconds <= 300) {
+            el.timerBox.classList.add("urgent");
           }
+          if (examState.remainingSeconds <= 0) {
+            submitExam(true);
+          }
+        } else {
+          el.timerDisplay.textContent = formatTime(examState.elapsedSeconds);
         }
-        updateTimerDisplay();
       }, 1000);
     }
 
     function stopTimer() {
-      if (examState.timerId) { clearInterval(examState.timerId); examState.timerId = null; }
-    }
-
-    function updateTimerDisplay() {
-      el.timerDisplay.textContent = formatTime(examState.mode === "mock" ? examState.remainingSec : examState.elapsedSec);
+      if (examState.timerId) {
+        clearInterval(examState.timerId);
+        examState.timerId = null;
+      }
     }
 
     function renderQuestion() {
       const idx = examState.currentIndex;
-      const total = examState.questions.length;
       const q = examState.questions[idx];
-      const userAns = examState.answers[idx];
-      const isAnswered = userAns !== undefined;
+      const total = examState.questions.length;
+      const chosen = examState.answers[idx];
+      const locked = examState.instantFeedback && chosen !== null;
 
-      el.progressFill.style.width = `${((idx + 1) / total) * 100}%`;
-      el.progressText.textContent = `${idx + 1} / ${total}`;
-      el.qNumberBadge.textContent = `第 ${idx + 1} 題`;
-      el.qChapterBadge.textContent = q.reference;
+      el.qNumberBadge.textContent = `第 ${idx + 1} / ${total} 題`;
+      el.qChapterBadge.textContent = getChapterName(q.chapter);
       el.questionText.textContent = q.question;
 
-      const isFlagged = examState.flagged.has(idx);
+      // 標記按鈕
+      const isFlagged = examState.flags[idx];
       el.flagBtn.classList.toggle("flagged", isFlagged);
       el.flagBtnText.textContent = isFlagged ? "已標記不確定" : "標記不確定";
 
+      // 選項渲染
       el.optionsList.innerHTML = "";
-      q.options.forEach((optText, optIdx) => {
+      q.displayOptions.forEach((optText, optIdx) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "option-btn";
 
-        if (examState.instantFeedback && isAnswered) {
+        if (locked) {
           btn.disabled = true;
-          if (optIdx === q.answer) btn.classList.add("correct");
-          else if (optIdx === userAns && userAns !== q.answer) btn.classList.add("wrong");
-        } else if (userAns === optIdx) {
+          if (optIdx === q.correctIndex) btn.classList.add("correct");
+          else if (optIdx === chosen) btn.classList.add("wrong");
+        } else if (chosen === optIdx) {
           btn.classList.add("selected");
         }
 
@@ -3596,94 +3836,110 @@
         el.optionsList.appendChild(btn);
       });
 
-      if (examState.instantFeedback && isAnswered) {
-        const isCorrect = userAns === q.answer;
+      // 即時解析
+      if (locked) {
+        const isCorrect = chosen === q.correctIndex;
         el.instantExplanation.classList.remove("hidden", "is-correct", "is-wrong");
         el.instantExplanation.classList.add(isCorrect ? "is-correct" : "is-wrong");
-        el.expStatusText.textContent = isCorrect ? "✓ 回答正確！" : `✕ 回答錯誤，正確答案為 (${LETTERS[q.answer]})`;
+        el.expStatusText.textContent = isCorrect
+          ? "答對了！"
+          : `答錯了！正確答案為 (${LETTERS[q.correctIndex]})`;
         el.expRefText.textContent = q.reference;
         el.expBodyText.textContent = q.explanation;
       } else {
         el.instantExplanation.classList.add("hidden");
       }
 
+      // 上下題與進度條
       el.prevBtn.disabled = idx === 0;
-      el.nextBtn.textContent = idx === total - 1 ? "完成並交卷 →" : "下一題 →";
+      el.nextBtn.textContent = idx === total - 1 ? "完成並交卷" : "下一題 →";
+
+      const answeredCount = examState.answers.filter(a => a !== null).length;
+      el.progressFill.style.width = `${Math.round((answeredCount / total) * 100)}%`;
+      el.progressText.textContent = `已答 ${answeredCount} / ${total}`;
+
+      renderSheet();
     }
 
     function selectOption(optIdx) {
       const idx = examState.currentIndex;
-      if (examState.instantFeedback && examState.answers[idx] !== undefined) return;
+      if (examState.instantFeedback && examState.answers[idx] !== null) return;
       examState.answers[idx] = optIdx;
       renderQuestion();
-      renderAnswerSheet();
     }
 
-    function renderAnswerSheet() {
+    function renderSheet() {
       el.sheetGrid.innerHTML = "";
-      examState.questions.forEach((q, idx) => {
+      examState.questions.forEach((q, i) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "sheet-item";
-        btn.textContent = idx + 1;
-        if (idx === examState.currentIndex) btn.classList.add("current");
-        if (examState.flagged.has(idx)) btn.classList.add("flagged");
+        btn.textContent = i + 1;
 
-        const userAns = examState.answers[idx];
-        if (userAns !== undefined) {
-          if (examState.instantFeedback) btn.classList.add(userAns === q.answer ? "correct" : "wrong");
-          else btn.classList.add("answered");
+        if (i === examState.currentIndex) btn.classList.add("current");
+        if (examState.flags[i]) btn.classList.add("flagged");
+
+        const ans = examState.answers[i];
+        if (ans !== null) {
+          if (examState.instantFeedback) {
+            btn.classList.add(ans === q.correctIndex ? "correct" : "wrong");
+          } else {
+            btn.classList.add("answered");
+          }
         }
 
         btn.addEventListener("click", () => {
-          examState.currentIndex = idx;
+          examState.currentIndex = i;
           renderQuestion();
-          renderAnswerSheet();
           el.sheetCard.classList.remove("open");
         });
         el.sheetGrid.appendChild(btn);
       });
     }
 
-    function requestSubmitExam() {
-      const total = examState.questions.length;
-      const answered = Object.keys(examState.answers).length;
-      const unanswered = total - answered;
+    /* ==========================================================================
+       八、交卷結算與弱點分析報告
+       ========================================================================== */
+    function confirmSubmitExam() {
+      const unanswered = examState.answers.filter(a => a === null).length;
+      const body = unanswered > 0
+        ? `您還有 ${unanswered} 題尚未作答，確定現在要交卷計算成績嗎？`
+        : "所有題目皆已作答完成，確定要交卷並查看成績分析嗎？";
       showModal({
-        title: unanswered > 0 ? "尚有未作答題目" : "確認交卷",
-        body: unanswered > 0
-          ? `目前還有 ${unanswered} 題尚未作答（已答 ${answered} / ${total} 題）。確定要現在交卷計分嗎？`
-          : `您已完成全部 ${total} 題作答，確定要交卷查看成績與弱點分析嗎？`,
+        title: "確認交卷",
+        body,
         confirmText: "確定交卷",
-        onConfirm: finishExam
+        cancelText: "繼續作答",
+        onConfirm: () => submitExam(false)
       });
     }
 
-    /* ==========================================================================
-       六、結算與弱點分析報告
-       ========================================================================== */
-    function finishExam() {
+    function submitExam(autoSubmitted = false) {
       stopTimer();
-      examState.finished = true;
+      examState.active = false;
+      el.sheetCard.classList.remove("open");
 
       const total = examState.questions.length;
       let correctCount = 0;
-      const chStats = {};
+      const seenSet = new Set(userStats.seenIds);
+      const wrongSet = new Set(userStats.wrongIds);
       lastWrongQuestions = [];
 
-      const wrongSet = new Set(userStats.wrongIds);
-      const seenSet = new Set(userStats.seenIds);
+      const chapterStats = {};
 
-      examState.questions.forEach((q, idx) => {
-        const userAns = examState.answers[idx];
-        const isCorrect = userAns === q.answer;
+      examState.questions.forEach((q, i) => {
         seenSet.add(q.id);
+        const chosen = examState.answers[i];
+        const isCorrect = chosen === q.correctIndex;
 
-        if (!chStats[q.chapter]) chStats[q.chapter] = { total: 0, correct: 0 };
-        chStats[q.chapter].total++;
+        if (!chapterStats[q.chapter]) {
+          chapterStats[q.chapter] = { total: 0, correct: 0 };
+        }
+        chapterStats[q.chapter].total += 1;
 
         if (isCorrect) {
-          correctCount++;
-          chStats[q.chapter].correct++;
+          correctCount += 1;
+          chapterStats[q.chapter].correct += 1;
           if (examState.autoRemoveWrong) wrongSet.delete(q.id);
         } else {
           wrongSet.add(q.id);
@@ -3692,126 +3948,151 @@
       });
 
       const score = Math.round((correctCount / total) * 100);
-      const passed = score >= 70;
-
       userStats.attempts += 1;
-      if (userStats.bestScore === null || score > userStats.bestScore) userStats.bestScore = score;
-      userStats.wrongIds = Array.from(wrongSet);
+      if (userStats.bestScore === null || score > userStats.bestScore) {
+        userStats.bestScore = score;
+      }
       userStats.seenIds = Array.from(seenSet);
-      userStats.history.unshift({ date: new Date().toISOString(), mode: examState.mode, score, total });
-      userStats.history = userStats.history.slice(0, 30);
+      userStats.wrongIds = Array.from(wrongSet);
       saveUserStats(userStats);
 
-      // 渲染總分儀表
-      el.finalScoreNum.textContent = score;
-      const deg = (score / 100) * 360;
+      renderResult({ score, correctCount, total, chapterStats, autoSubmitted });
+      renderDashboard();
+      showView("result");
+    }
+
+    function renderResult({ score, correctCount, total, chapterStats, autoSubmitted }) {
+      const passed = score >= 70;
       const ringColor = passed ? "var(--teal)" : "var(--ems-red)";
-      el.scoreRing.style.background = `conic-gradient(${ringColor} ${deg}deg, #e2e8f0 ${deg}deg)`;
+      el.scoreRing.style.background = `conic-gradient(${ringColor} ${score * 3.6}deg, #e2e8f0 0deg)`;
+      el.finalScoreNum.textContent = score;
       el.finalScoreNum.style.color = ringColor;
 
-      el.passStatusBadge.textContent = passed ? "✓ 通過檢定標準（≥ 70 分）" : "✕ 未達及格標準（< 70 分）";
+      el.passStatusBadge.textContent = passed ? "通過檢定標準 (≧70分)" : "未達及格標準 (<70分)";
       el.passStatusBadge.className = passed ? "badge badge-teal" : "badge badge-red";
-      el.resultHeadline.textContent = passed ? "恭喜通過 EMT-1 學科模擬測驗！" : "距離及格還差一步，繼續加油！";
-      el.resultSubtext.textContent = passed
-        ? "您的表現已達 EMT-1 學科 70 分及格門檻，建議檢視下方弱點章節持續精進。"
-        : "請參考下方紅色標示之弱點章節，善用「一鍵重練本次錯題」快速補強。";
+      el.passStatusBadge.style.fontSize = "0.95rem";
+      el.passStatusBadge.style.padding = "6px 14px";
+
+      el.resultHeadline.textContent = autoSubmitted
+        ? "測驗時間到，系統已自動交卷！"
+        : (passed ? "表現優異！已具備 EMT-1 學科合格實力" : "尚有進步空間，建議針對下方弱點章節加強");
+      el.resultSubtext.textContent = `本次共測驗 ${total} 題，答對 ${correctCount} 題、答錯 ${total - correctCount} 題。錯題已自動收錄至錯題本。`;
 
       el.resCorrectCount.textContent = `${correctCount} / ${total}`;
-      el.resAccuracy.textContent = `${Math.round((correctCount / total) * 100)}%`;
-      el.resTimeSpent.textContent = formatTime(examState.elapsedSec);
+      el.resAccuracy.textContent = `${score}%`;
+      el.resTimeSpent.textContent = formatTime(examState.elapsedSeconds);
 
-      // 各章節長條圖（低於 70% 以紅色警示）
+      // 章節弱點分析長條圖
       el.chapterBars.innerHTML = "";
       CHAPTER_LIST.forEach(ch => {
-        const st = chStats[ch.id];
+        const st = chapterStats[ch.id];
         if (!st) return;
         const pct = Math.round((st.correct / st.total) * 100);
         const isWeak = pct < 70;
-        const barColor = isWeak ? "var(--ems-red)" : "var(--teal)";
         const row = document.createElement("div");
         row.className = "bar-row";
         row.innerHTML = `
-          <div class="bar-label" title="${ch.name}">${isWeak ? "⚠ " : ""}${ch.name}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${barColor};"></div></div>
-          <div class="bar-stat" style="color:${barColor};">${pct}% (${st.correct}/${st.total})</div>
+          <div class="bar-label" title="${ch.name}">${ch.name}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%; background:${isWeak ? "var(--ems-red)" : "var(--teal)"};"></div>
+          </div>
+          <div class="bar-stat" style="color:${isWeak ? "var(--ems-red)" : "var(--teal)"};">
+            ${st.correct}/${st.total} (${pct}%) ${isWeak ? "⚠" : ""}
+          </div>
         `;
         el.chapterBars.appendChild(row);
       });
 
-      el.retryWrongBtn.classList.toggle("hidden", lastWrongQuestions.length === 0);
-      setActiveReviewTab("all");
-      renderReviewList("all");
-      switchView("result");
-    }
+      // 重練錯題按鈕狀態
+      el.retryWrongBtn.disabled = lastWrongQuestions.length === 0;
+      el.retryWrongBtn.textContent = lastWrongQuestions.length > 0
+        ? `一鍵重練本次錯題 (${lastWrongQuestions.length} 題)`
+        : "本次全數答對！";
 
-    function setActiveReviewTab(filter) {
-      el.reviewFilterTabs.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === filter));
+      // 預設顯示全部解析
+      el.reviewFilterTabs.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === "all");
+      });
+      renderReviewList("all");
     }
 
     function renderReviewList(filter) {
       el.reviewList.innerHTML = "";
-      const items = examState.questions
-        .map((q, idx) => ({ q, idx, userAns: examState.answers[idx], isFlagged: examState.flagged.has(idx) }))
-        .filter(item => {
-          if (filter === "wrong") return item.userAns !== item.q.answer;
-          if (filter === "flagged") return item.isFlagged;
-          return true;
-        });
+      const items = examState.questions.map((q, i) => ({
+        q,
+        index: i,
+        chosen: examState.answers[i],
+        flagged: examState.flags[i],
+        isCorrect: examState.answers[i] === q.correctIndex
+      })).filter(item => {
+        if (filter === "wrong") return !item.isCorrect;
+        if (filter === "flagged") return item.flagged;
+        return true;
+      });
 
       if (items.length === 0) {
-        el.reviewList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">此篩選條件下沒有題目。</p>`;
+        el.reviewList.innerHTML = `<div style="text-align:center; padding:26px; color:var(--text-muted); font-weight:600;">此篩選條件下沒有題目</div>`;
         return;
       }
 
-      items.forEach(({ q, idx, userAns, isFlagged }) => {
-        const isCorrect = userAns === q.answer;
-        const userAnsText = userAns !== undefined ? `(${LETTERS[userAns]}) ${q.options[userAns]}` : "未作答";
-        const correctAnsText = `(${LETTERS[q.answer]}) ${q.options[q.answer]}`;
-        const card = document.createElement("div");
-        card.className = `review-item ${isCorrect ? "is-correct" : "is-wrong"}`;
-        card.innerHTML = `
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
-            <span class="badge ${isCorrect ? "badge-teal" : "badge-red"}">第 ${idx + 1} 題・${isCorrect ? "答對" : "答錯"}</span>
-            <span class="badge badge-navy">${q.reference}</span>
-            ${isFlagged ? '<span class="badge badge-amber">★ 已標記</span>' : ""}
+      items.forEach(({ q, index, chosen, flagged, isCorrect }) => {
+        const div = document.createElement("div");
+        div.className = `review-item ${isCorrect ? "is-correct" : "is-wrong"}`;
+        const userAnsText = chosen !== null ? `${LETTERS[chosen]}. ${q.displayOptions[chosen]}` : "未作答";
+        const correctAnsText = `${LETTERS[q.correctIndex]}. ${q.displayOptions[q.correctIndex]}`;
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge ${isCorrect ? "badge-teal" : "badge-red"}">第 ${index + 1} 題・${isCorrect ? "答對" : "答錯"}</span>
+              <span class="badge badge-navy">${getChapterName(q.chapter)}</span>
+              ${flagged ? `<span class="badge badge-amber">已標記</span>` : ""}
+            </div>
           </div>
-          <div style="font-weight:700; margin-bottom:10px;">${q.question}</div>
-          <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.9rem; margin-bottom:10px;">
-            <div><strong style="color:var(--text-muted);">你的答案：</strong><span style="color:${isCorrect ? "var(--teal)" : "var(--ems-red)"}; font-weight:700;">${userAnsText}</span></div>
-            <div><strong style="color:var(--text-muted);">正確答案：</strong><span style="color:var(--teal); font-weight:700;">${correctAnsText}</span></div>
+          <div style="font-weight:700; color:var(--navy-dark); margin-bottom:10px;">${q.question}</div>
+          <div style="font-size:0.9rem; margin-bottom:6px; color:${isCorrect ? "var(--teal)" : "var(--ems-red)"};">
+            <strong>您的作答：</strong>${userAnsText}
           </div>
-          <div style="background:#f8fafc; padding:12px 14px; border-radius:8px; font-size:0.9rem; color:var(--text-secondary);">
-            <strong style="color:var(--navy);">教科書解析：</strong>${q.explanation}
+          <div style="font-size:0.9rem; margin-bottom:8px; color:var(--teal);">
+            <strong>正確答案：</strong>${correctAnsText}
+          </div>
+          <div style="font-size:0.88rem; color:var(--text-secondary); background:#f8fafc; padding:10px 12px; border-radius:8px;">
+            <strong>詳解（${q.reference}）：</strong>${q.explanation}
           </div>
         `;
-        el.reviewList.appendChild(card);
+        el.reviewList.appendChild(div);
       });
     }
 
     /* ==========================================================================
-       七、按鈕事件與鍵盤快捷鍵
+       九、事件綁定與鍵盤快捷鍵
        ========================================================================== */
-    function goHomeWithConfirm() {
-      if (!views.exam.classList.contains("hidden") && !examState.finished) {
+    function handleReturnHome() {
+      if (examState.active) {
         showModal({
           title: "確定要離開測驗嗎？",
-          body: "目前正在作答中，返回主選單將會放棄本次測驗進度。",
-          confirmText: "離開測驗",
-          onConfirm: () => { stopTimer(); renderDashboard(); switchView("setup"); }
+          body: "目前正在作答中，若返回主選單將不會計入本次成績。",
+          confirmText: "確定離開",
+          cancelText: "繼續作答",
+          onConfirm: () => {
+            stopTimer();
+            examState.active = false;
+            showView("setup");
+          }
         });
       } else {
-        stopTimer(); renderDashboard(); switchView("setup");
+        showView("setup");
       }
     }
 
-    el.brandHomeBtn.addEventListener("click", goHomeWithConfirm);
-    el.headerBackBtn.addEventListener("click", goHomeWithConfirm);
-    el.backHomeBtn.addEventListener("click", goHomeWithConfirm);
+    el.brandHomeBtn.addEventListener("click", handleReturnHome);
+    el.headerBackBtn.addEventListener("click", handleReturnHome);
+    el.backHomeBtn.addEventListener("click", () => showView("setup"));
 
+    // 重置所有紀錄
     el.resetAllStatsBtn.addEventListener("click", () => {
       showModal({
         title: "重置所有練習紀錄",
-        body: "確定要清除已練習題數、歷史最高分與錯題本嗎？此動作無法復原。",
+        body: "這將會清除已練習題數、歷史最高分、測驗次數與錯題本，確定要重置嗎？",
         confirmText: "確定重置",
         onConfirm: () => {
           userStats = { attempts: 0, bestScore: null, wrongIds: [], seenIds: [], history: [] };
@@ -3821,29 +4102,13 @@
       });
     });
 
-    // 正式模擬考（依章節比例平衡抽取 50 題）
+    // 開始正式模擬考
     el.startMockBtn.addEventListener("click", () => {
-      const preferUnseen = el.mockPreferUnseen.checked;
-      const selected = [];
-      CHAPTER_LIST.forEach(ch => {
-        const chPool = QUESTION_BANK.filter(q => q.chapter === ch.id);
-        const quota = Math.max(3, Math.round((chPool.length / QUESTION_BANK.length) * 50));
-        selected.push(...pickQuestions(chPool, quota, preferUnseen));
-      });
-
-      // 精準調整至 50 題
-      let finalPool = shuffleArray(selected);
-      if (finalPool.length > 50) {
-        finalPool = finalPool.slice(0, 50);
-      } else if (finalPool.length < 50) {
-        const pickedIds = new Set(finalPool.map(q => q.id));
-        const rest = QUESTION_BANK.filter(q => !pickedIds.has(q.id));
-        finalPool.push(...pickQuestions(rest, 50 - finalPool.length, preferUnseen));
-      }
-
+      const picked = pickBalancedMockQuestions(50, el.mockPreferUnseen.checked);
       startExam({
         mode: "mock",
-        questions: shuffleArray(finalPool),
+        questions: picked,
+        timeLimitSeconds: 50 * 60,
         instantFeedback: false,
         shuffleOptions: el.mockShuffleOpts.checked,
         autoRemoveWrong: true
@@ -3852,22 +4117,60 @@
 
     // 章節全選 / 清除
     el.selectAllChBtn.addEventListener("click", () => {
-      el.chapterGrid.querySelectorAll("input").forEach(cb => { cb.checked = true; cb.closest(".chapter-card").classList.add("checked"); });
+      el.chapterGrid.querySelectorAll("input").forEach(cb => {
+        cb.checked = true;
+        cb.closest(".chapter-card").classList.add("checked");
+      });
+      updatePracticeCountOptions();
     });
     el.clearAllChBtn.addEventListener("click", () => {
-      el.chapterGrid.querySelectorAll("input").forEach(cb => { cb.checked = false; cb.closest(".chapter-card").classList.remove("checked"); });
+      el.chapterGrid.querySelectorAll("input").forEach(cb => {
+        cb.checked = false;
+        cb.closest(".chapter-card").classList.remove("checked");
+      });
+      updatePracticeCountOptions();
+    });
+
+    // 自訂題數輸入框同步
+    el.practiceCustomCount.addEventListener("input", () => {
+      const totalAvailable = getSelectedPracticePool().length;
+      if (totalAvailable === 0) return;
+      let val = parseInt(el.practiceCustomCount.value, 10);
+      if (isNaN(val)) return;
+      if (val > totalAvailable) {
+        val = totalAvailable;
+        el.practiceCustomCount.value = val;
+      }
+      if (val >= 1) {
+        practiceSelectedCount = val;
+        practiceIsAll = (val === totalAvailable);
+        el.practiceCountPills.querySelectorAll(".count-pill-btn").forEach(btn => {
+          const isAllBtn = btn.textContent.startsWith("全部");
+          if (isAllBtn) btn.classList.toggle("active", practiceIsAll);
+          else btn.classList.toggle("active", !practiceIsAll && parseInt(btn.textContent, 10) === val);
+        });
+      }
+    });
+
+    el.practiceCustomCount.addEventListener("change", () => {
+      const totalAvailable = getSelectedPracticePool().length;
+      if (totalAvailable === 0) return;
+      let val = parseInt(el.practiceCustomCount.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > totalAvailable) val = totalAvailable;
+      practiceSelectedCount = val;
+      practiceIsAll = (val === totalAvailable);
+      updatePracticeCountOptions();
     });
 
     // 開始章節練習
     el.startPracticeBtn.addEventListener("click", () => {
-      const chIds = Array.from(el.chapterGrid.querySelectorAll("input:checked")).map(cb => cb.value);
-      if (chIds.length === 0) {
+      const pool = getSelectedPracticePool();
+      if (pool.length === 0) {
         showModal({ title: "請選擇章節", body: "請至少勾選一個教科書章節後再開始練習。", confirmText: "知道了", showCancel: false });
         return;
       }
-      const pool = QUESTION_BANK.filter(q => chIds.includes(q.chapter));
-      const countVal = el.practiceCountSelect.value;
-      const targetCount = countVal === "all" ? pool.length : Number(countVal);
+      const targetCount = Math.min(Math.max(1, practiceSelectedCount), pool.length);
       const picked = pickQuestions(pool, targetCount, el.practiceUnseenToggle.checked);
 
       startExam({
@@ -3879,13 +4182,13 @@
       });
     });
 
-    // 錯題特訓
+    // 開始錯題特訓 / 清空錯題本
     el.startWrongBtn.addEventListener("click", () => {
-      const wrongPool = shuffleArray(QUESTION_BANK.filter(q => userStats.wrongIds.includes(q.id)));
+      const wrongPool = QUESTION_BANK.filter(q => userStats.wrongIds.includes(q.id));
       if (wrongPool.length === 0) return;
       startExam({
         mode: "wrong",
-        questions: wrongPool,
+        questions: shuffleArray(wrongPool),
         instantFeedback: el.wrongInstantToggle.checked,
         shuffleOptions: true,
         autoRemoveWrong: el.wrongAutoRemoveToggle.checked
@@ -3895,7 +4198,7 @@
     el.clearWrongBtn.addEventListener("click", () => {
       showModal({
         title: "清空錯題本",
-        body: `確定要清空目前 ${userStats.wrongIds.length} 題錯題紀錄嗎？`,
+        body: "確定要清空目前所有錯題紀錄嗎？",
         confirmText: "確定清空",
         onConfirm: () => {
           userStats.wrongIds = [];
@@ -3905,35 +4208,47 @@
       });
     });
 
-    // 作答介面控制
+    // 題庫速查事件
+    el.browseChapterFilter.addEventListener("change", renderBrowseList);
+    el.browseSearchInput.addEventListener("input", renderBrowseList);
+    el.toggleAllBrowseAnsBtn.addEventListener("click", () => {
+      browseAllExpanded = !browseAllExpanded;
+      renderBrowseList();
+    });
+
+    // 作答操作按鈕
     el.flagBtn.addEventListener("click", () => {
-      const idx = examState.currentIndex;
-      examState.flagged.has(idx) ? examState.flagged.delete(idx) : examState.flagged.add(idx);
+      examState.flags[examState.currentIndex] = !examState.flags[examState.currentIndex];
       renderQuestion();
-      renderAnswerSheet();
     });
 
     el.prevBtn.addEventListener("click", () => {
-      if (examState.currentIndex > 0) { examState.currentIndex--; renderQuestion(); renderAnswerSheet(); }
+      if (examState.currentIndex > 0) {
+        examState.currentIndex -= 1;
+        renderQuestion();
+      }
     });
 
     el.nextBtn.addEventListener("click", () => {
       if (examState.currentIndex < examState.questions.length - 1) {
-        examState.currentIndex++; renderQuestion(); renderAnswerSheet();
+        examState.currentIndex += 1;
+        renderQuestion();
       } else {
-        requestSubmitExam();
+        confirmSubmitExam();
       }
     });
 
-    el.submitExamBtn.addEventListener("click", requestSubmitExam);
+    el.submitExamBtn.addEventListener("click", confirmSubmitExam);
     el.mobileSheetBtn.addEventListener("click", () => el.sheetCard.classList.toggle("open"));
     el.closeSheetBtn.addEventListener("click", () => el.sheetCard.classList.remove("open"));
 
-    el.reviewFilterTabs.addEventListener("click", e => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      setActiveReviewTab(btn.dataset.filter);
-      renderReviewList(btn.dataset.filter);
+    // 結算頁篩選與重考
+    el.reviewFilterTabs.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        el.reviewFilterTabs.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderReviewList(btn.dataset.filter);
+      });
     });
 
     el.retryWrongBtn.addEventListener("click", () => {
@@ -3948,35 +4263,43 @@
     });
 
     el.retryExamBtn.addEventListener("click", () => {
-      if (!examState.lastConfig) return;
-      if (examState.lastConfig.mode === "mock") {
+      if (examState.mode === "mock") {
         el.startMockBtn.click();
+      } else if (examState.mode === "practice") {
+        el.startPracticeBtn.click();
       } else {
-        startExam({ ...examState.lastConfig, questions: shuffleArray(examState.lastConfig.questions) });
+        showView("setup");
       }
     });
 
-    // 鍵盤快捷鍵
-    document.addEventListener("keydown", e => {
-      if (views.exam.classList.contains("hidden") || !el.customModal.classList.contains("hidden")) return;
+    // 鍵盤快捷鍵（僅在作答中且未開啟 Modal 時生效）
+    document.addEventListener("keydown", (e) => {
+      if (!examState.active || !el.customModal.classList.contains("hidden")) return;
       const key = e.key.toLowerCase();
-      if (["1", "2", "3", "4"].includes(key)) selectOption(Number(key) - 1);
-      else if (["a", "b", "c", "d"].includes(key)) selectOption(key.charCodeAt(0) - 97);
+      if (key === "a" || key === "1") selectOption(0);
+      else if (key === "b" || key === "2") selectOption(1);
+      else if (key === "c" || key === "3") selectOption(2);
+      else if (key === "d" || key === "4") selectOption(3);
       else if (e.key === "ArrowLeft" && examState.currentIndex > 0) {
-        examState.currentIndex--; renderQuestion(); renderAnswerSheet();
-      } else if (e.key === "ArrowRight" && examState.currentIndex < examState.questions.length - 1) {
-        examState.currentIndex++; renderQuestion(); renderAnswerSheet();
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        el.nextBtn.click();
+        examState.currentIndex -= 1;
+        renderQuestion();
+      } else if (e.key === "ArrowRight" || e.key === "Enter") {
+        if (examState.currentIndex < examState.questions.length - 1) {
+          examState.currentIndex += 1;
+          renderQuestion();
+        }
       } else if (key === "f") {
-        el.flagBtn.click();
+        examState.flags[examState.currentIndex] = !examState.flags[examState.currentIndex];
+        renderQuestion();
       }
     });
 
-    // 啟動初始化
+    /* ==========================================================================
+       十、系統初始化
+       ========================================================================== */
     initChapterUI();
     renderDashboard();
+    renderBrowseList();
   </script>
 </body>
 </html>
