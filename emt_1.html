@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMT-1 初級救護技術員學科考試模擬器（114年版 160題完整擴充版）</title>
+  <style>
+    /* ==========================================================================
+       EMS 專業急救醫療設計系統 (Design Tokens)
+       ========================================================================== */
+    :root {
+      --navy-dark: #0f172a;      /* 深海藍主色 */
+      --navy: #1e3a5f;           /* 專業深藍 */
+      --navy-light: #2b5080;
+      --navy-soft: #eff6ff;
+      --ems-red: #dc2626;        /* 急救紅 */
+      --ems-red-hover: #b91c1c;
+      --ems-red-soft: #fef2f2;
+      --teal: #0d9488;           /* 醫療青綠 */
+      --teal-hover: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --bg-body: #f8fafc;        /* 清爽灰白底 */
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.14);
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       頂部導覽列 (Header)
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      background: var(--ems-red);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       通用按鈕與卡片
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-light); transform: translateY(-1px); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-hover); transform: translateY(-1px); }
+    .btn-red { background: var(--ems-red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: var(--ems-red-hover); transform: translateY(-1px); }
+    .btn-outline { background: #fff; color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; border-color: var(--navy); color: var(--navy); }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+    .btn-ghost-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+    .btn-sm { padding: 6px 12px; font-size: 0.84rem; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 16px 52px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+    }
+
+    .hidden { display: none !important; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-navy { background: var(--navy-soft); color: var(--navy); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); }
+    .badge-red { background: var(--ems-red-soft); color: var(--ems-red); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* ==========================================================================
+       頂部個人儀表與進度追蹤
+       ========================================================================== */
+    .dashboard-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 14px;
+      margin-bottom: 22px;
+      align-items: stretch;
+    }
+
+    .dash-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .dash-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dash-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    .dash-val.teal { color: var(--teal); }
+    .dash-val.red { color: var(--ems-red); }
+
+    .mini-progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal) 0%, #14b8a6 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       四大模式分頁導覽 (Mode Tabs)
+       ========================================================================== */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: var(--radius-md);
+    }
+
+    .mode-tab-btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-tab-btn:hover { color: var(--navy-dark); background: rgba(255,255,255,0.5); }
+
+    .mode-tab-btn.active {
+      background: #ffffff;
+      color: var(--navy-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .tab-pill.red { background: var(--ems-red-soft); color: var(--ems-red); }
+
+    /* ==========================================================================
+       各模式設定內容區
+       ========================================================================== */
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-desc {
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      margin-bottom: 20px;
+    }
+
+    .info-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .info-chip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .settings-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .select-input, .search-input {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .search-input:focus, .select-input:focus {
+      outline: 2px solid var(--teal);
+      border-color: var(--teal);
+    }
+
+    /* 章節卡片網格 */
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .chapter-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .chapter-card:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .chapter-card.checked { border-color: var(--navy); background: var(--navy-soft); }
+    .chapter-card input { width: 18px; height: 18px; accent-color: var(--navy); flex-shrink: 0; }
+
+    .ch-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .ch-count {
+      font-size: 0.76rem;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--navy);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 題庫速查列表 */
+    .browse-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .browse-toolbar .search-input { flex: 1; min-width: 220px; }
+
+    .browse-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 680px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .browse-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: #fff;
+    }
+
+    .browse-q {
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin: 8px 0 10px;
+      font-size: 0.98rem;
+    }
+
+    .browse-opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 14px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .browse-ans-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--teal-soft);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       作答介面 (Exam View)
+       ========================================================================== */
+    .exam-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .exam-bar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .timer-box.urgent {
+      background: var(--ems-red-soft);
+      color: var(--ems-red);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 160px;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .question-card { padding: 28px; }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .flag-btn.flagged {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-bottom: 22px;
+      line-height: 1.7;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.98rem;
+      font-family: inherit;
+      line-height: 1.55;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) { border-color: var(--navy-light); background: #f8fafc; }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected { border-color: var(--navy); background: var(--navy-soft); }
+    .option-btn.selected .option-letter { background: var(--navy); color: #fff; }
+    .option-btn.correct { border-color: var(--teal); background: var(--teal-soft); }
+    .option-btn.correct .option-letter { background: var(--teal); color: #fff; }
+    .option-btn.wrong { border-color: var(--ems-red); background: var(--ems-red-soft); }
+    .option-btn.wrong .option-letter { background: var(--ems-red); color: #fff; }
+
+    .explanation-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--navy);
+      background: #f8fafc;
+      font-size: 0.94rem;
+    }
+    .explanation-box.is-correct { background: var(--teal-soft); border-left-color: var(--teal); }
+    .explanation-box.is-wrong { background: var(--ems-red-soft); border-left-color: var(--ems-red); }
+
+    .question-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .kbd-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* 答題卡側邊欄 */
+    .sheet-card { padding: 18px; position: sticky; top: 80px; }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 12px 0 14px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sheet-item {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .sheet-item.current { box-shadow: 0 0 0 2px var(--navy); color: var(--navy-dark); }
+    .sheet-item.answered { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .sheet-item.correct { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .sheet-item.wrong { background: var(--ems-red); color: #fff; border-color: var(--ems-red); }
+    .sheet-item.flagged::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 1px solid #fff;
+    }
+
+    .sheet-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; }
+    .mobile-sheet-toggle { display: none; }
+
+    /* ==========================================================================
+       成績結算與弱點分析 (Result View)
+       ========================================================================== */
+    .result-hero {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .score-ring {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .score-ring-inner {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-num { font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+
+    .result-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .summary-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .summary-pill span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+    .summary-pill strong { font-size: 1.15rem; color: var(--navy-dark); }
+
+    .chapter-bars { display: flex; flex-direction: column; gap: 14px; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 240px 1fr 110px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bar-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+    .bar-stat { font-size: 0.84rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .review-list { display: flex; flex-direction: column; gap: 14px; }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: #fff;
+    }
+    .review-item.is-wrong { border-left: 4px solid var(--ems-red); }
+    .review-item.is-correct { border-left: 4px solid var(--teal); }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    /* ==========================================================================
+       自訂 Modal 對話框
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-title { font-size: 1.15rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 10px; }
+    .modal-body { font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 22px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* ==========================================================================
+       響應式設計 (RWD)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .dashboard-bar { grid-template-columns: repeat(2, 1fr); }
+      .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+      .exam-layout { grid-template-columns: 1fr; }
+      .sheet-card {
+        display: none;
+        position: fixed;
+        bottom: 0; left: 0; right: 0; top: auto;
+        z-index: 40;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.22);
+        max-height: 75vh;
+        overflow-y: auto;
+      }
+      .sheet-card.open { display: block; }
+      .mobile-sheet-toggle { display: inline-flex; }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-bar { grid-template-columns: 1fr; }
+      .browse-opts { grid-template-columns: 1fr; }
+      .result-hero { grid-template-columns: 1fr; text-align: center; }
+      .result-summary-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 1fr; gap: 6px; }
+      .bar-stat { text-align: left; }
+      .question-card { padding: 20px 16px; }
+      .kbd-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHomeBtn" title="返回首頁">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>EMT-1 初級救護技術員學科考試模擬器</h1>
+          <p>內政部消防署 114 年版《救護技術員教科書》・160 題完整擴充版</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="headerBackBtn" class="btn btn-ghost-light hidden">返回主選單</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 作答介面頂部固定資訊列 -->
+  <div id="examStickyBar" class="exam-sticky-bar hidden">
+    <div class="exam-bar-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="examModeBadge" class="badge badge-red">正式模擬考</span>
+        <div id="timerBox" class="timer-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="timerDisplay">50:00</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+        <span id="progressText" style="font-size:0.85rem; font-weight:700; color:var(--text-secondary); white-space:nowrap;">1 / 50</span>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="mobileSheetBtn" class="btn btn-outline btn-sm mobile-sheet-toggle">答題卡</button>
+        <button id="submitExamBtn" class="btn btn-red btn-sm">交卷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主容器 -->
+  <main class="container">
+
+    <!-- ==================== 1. 主選單與設定畫面 (Setup View) ==================== -->
+    <section id="setupView">
+      <!-- 頂部儀表與進度追蹤 -->
+      <div class="dashboard-bar">
+        <div class="dash-card">
+          <div class="dash-label">
+            <span>題庫練習進度（不重複題數）</span>
+            <span id="dashProgressPct" style="color:var(--teal); font-weight:800;">0%</span>
+          </div>
+          <div class="dash-val teal"><span id="dashPracticed">0</span> <span style="font-size:0.95rem; color:var(--text-muted); font-weight:600;">/ 160 題</span></div>
+          <div class="mini-progress-track">
+            <div id="dashProgressFill" class="mini-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-label"><span>歷史最高分 / 測驗次數</span></div>
+          <div class="dash-val"><span id="dashBestScore">--</span> <span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">(<span id="dashAttempts">0</span>次)</span></div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-label"><span>目前錯題本數量</span></div>
+          <div class="dash-val red"><span id="dashWrongCount">0</span> <span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">題</span></div>
+        </div>
+
+        <div class="dash-card" style="align-items:center;">
+          <button id="resetAllStatsBtn" class="btn btn-outline btn-sm" style="width:100%;">重置練習紀錄</button>
+        </div>
+      </div>
+
+      <!-- 四大模式分頁 -->
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab-btn active" data-tab="mock">正式模擬考 <span class="tab-pill">50題</span></button>
+        <button class="mode-tab-btn" data-tab="practice">章節深度練習 <span class="tab-pill">11章</span></button>
+        <button class="mode-tab-btn" data-tab="wrong">錯題特訓 <span id="tabWrongPill" class="tab-pill red">0</span></button>
+        <button class="mode-tab-btn" data-tab="browse">題庫速查與複習 <span class="tab-pill">160題</span></button>
+      </div>
+
+      <!-- Tab 1: 正式模擬考 -->
+      <div id="tab-mock" class="card">
+        <div class="panel-title">
+          <span>EMT-1 正式學科模擬考</span>
+          <span class="badge badge-red">比照檢定標準</span>
+        </div>
+        <p class="panel-desc">系統將從 160 題完整題庫中依各章節比例平衡抽取 50 題單選題，限時 50 分鐘，交卷後統一計分（70 分及格）並產出各章節弱點分析圖表與逐題詳解。</p>
+        <div class="info-chips">
+          <span class="info-chip">題數：50 題單選</span>
+          <span class="info-chip">時間：50 分鐘倒數</span>
+          <span class="info-chip">及格標準：70 分（答對 35 題）</span>
+          <span class="info-chip">題源：114 年版消防署教科書</span>
+        </div>
+        <div class="settings-box">
+          <label class="toggle-label">
+            <input type="checkbox" id="mockPreferUnseen" checked>
+            優先抽取尚未做過的題目（提升每次測驗變化度）
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="mockShuffleOpts" checked>
+            隨機打亂選項順序
+          </label>
+        </div>
+        <button id="startMockBtn" class="btn btn-red" style="padding: 13px 28px; font-size: 1rem;">開始 50 題正式模擬考</button>
+      </div>
+
+      <!-- Tab 2: 章節深度練習 -->
+      <div id="tab-practice" class="card hidden">
+        <div class="panel-title">
+          <span>章節深度練習（每章 12～25 題）</span>
+          <div style="display:flex; gap:8px;">
+            <button id="selectAllChBtn" class="btn btn-outline btn-sm">全選章節</button>
+            <button id="clearAllChBtn" class="btn btn-outline btn-sm">清除全選</button>
+          </div>
+        </div>
+        <p class="panel-desc">勾選欲加強的教科書章節，每章題庫皆達 12 題以上，足以支撐單章 10～20 題深度演練。</p>
+
+        <div id="chapterGrid" class="chapter-grid"></div>
+
+        <div class="settings-box">
+          <label style="font-size:0.92rem; font-weight:700;">
+            練習題數：
+            <select id="practiceCountSelect" class="select-input">
+              <option value="10">10 題</option>
+              <option value="15">15 題</option>
+              <option value="20" selected>20 題</option>
+              <option value="30">30 題</option>
+              <option value="all">全部題目</option>
+            </select>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="practiceInstantToggle" checked>
+            答題即時顯示詳解
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="practiceShuffleToggle" checked>
+            選項隨機洗牌
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="practiceUnseenToggle" checked>
+            優先抽取未做過題目
+          </label>
+        </div>
+
+        <button id="startPracticeBtn" class="btn btn-teal" style="padding: 12px 26px; font-size: 1rem;">開始章節練習</button>
+      </div>
+
+      <!-- Tab 3: 錯題特訓模式 -->
+      <div id="tab-wrong" class="card hidden">
+        <div class="panel-title">
+          <span>錯題特訓模式</span>
+          <span id="wrongBadgeStatus" class="badge badge-red">目前 0 題錯題</span>
+        </div>
+        <p class="panel-desc">自動彙整歷次模擬考與章節練習中答錯的題目，針對弱點反覆強化記憶。</p>
+
+        <div class="settings-box">
+          <label class="toggle-label">
+            <input type="checkbox" id="wrongAutoRemoveToggle" checked>
+            答對後自動移出錯題本
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="wrongInstantToggle" checked>
+            答題即時顯示詳解
+          </label>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+          <button id="startWrongBtn" class="btn btn-red">開始錯題特訓</button>
+          <button id="clearWrongBtn" class="btn btn-outline">清空錯題本</button>
+        </div>
+
+        <div id="wrongPreviewList" class="browse-list" style="max-height:420px;"></div>
+      </div>
+
+      <!-- Tab 4: 題庫速查與複習 -->
+      <div id="tab-browse" class="card hidden">
+        <div class="panel-title">
+          <span>題庫速查與考前複習（共 160 題）</span>
+          <button id="toggleAllBrowseAnsBtn" class="btn btn-outline btn-sm">全部展開 / 收合詳解</button>
+        </div>
+        <div class="browse-toolbar">
+          <select id="browseChapterFilter" class="select-input">
+            <option value="all">全部章節（160 題）</option>
+          </select>
+          <input type="text" id="browseSearchInput" class="search-input" placeholder="輸入關鍵字即時搜尋（如：止血帶、GCS、NTG、START、九法則...）">
+          <span id="browseResultCount" class="badge badge-navy">顯示 160 題</span>
+        </div>
+        <div id="browseList" class="browse-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 作答介面 (Exam View) ==================== -->
+    <section id="examView" class="hidden">
+      <div class="exam-layout">
+        <div class="card question-card">
+          <div class="question-meta">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="qNumberBadge" class="badge badge-navy">第 1 題</span>
+              <span id="qChapterBadge" class="badge badge-teal">Ch01</span>
+              <span class="badge badge-amber">114年版教科書</span>
+            </div>
+            <button id="flagBtn" class="flag-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+              <span id="flagBtnText">標記不確定</span>
+            </button>
+          </div>
+
+          <div id="questionText" class="question-text"></div>
+          <div id="optionsList" class="options-list"></div>
+
+          <div id="instantExplanation" class="explanation-box hidden">
+            <div style="font-weight:800; margin-bottom:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+              <span id="expStatusText"></span>
+              <span id="expRefText" class="badge badge-navy"></span>
+            </div>
+            <p id="expBodyText"></p>
+          </div>
+
+          <div class="question-nav">
+            <button id="prevBtn" class="btn btn-outline">← 上一題</button>
+            <button id="nextBtn" class="btn btn-primary">下一題 →</button>
+          </div>
+          <div class="kbd-hint">鍵盤快捷鍵：A–D 或 1–4 選答 ｜ ← / → 切換上下題 ｜ F 標記不確定 ｜ Enter 下一題</div>
+        </div>
+
+        <aside id="sheetCard" class="card sheet-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="color:var(--navy-dark);">答題卡總覽</strong>
+            <button id="closeSheetBtn" class="btn btn-outline btn-sm mobile-sheet-toggle">關閉</button>
+          </div>
+          <div id="sheetGrid" class="sheet-grid"></div>
+          <div class="sheet-legend">
+            <span><span class="legend-dot" style="background:#fff; border:1px solid #cbd5e1;"></span>未答</span>
+            <span><span class="legend-dot" style="background:var(--navy);"></span>已答</span>
+            <span><span class="legend-dot" style="background:var(--amber);"></span>標記</span>
+            <span><span class="legend-dot" style="background:var(--teal);"></span>答對</span>
+            <span><span class="legend-dot" style="background:var(--ems-red);"></span>答錯</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 結算與弱點分析報告 (Result View) ==================== -->
+    <section id="resultView" class="hidden">
+      <div class="card" style="margin-bottom:22px;">
+        <div class="result-hero">
+          <div id="scoreRing" class="score-ring">
+            <div class="score-ring-inner">
+              <span id="finalScoreNum" class="score-num">0</span>
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">總分 (滿分100)</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="margin-bottom:10px;">
+              <span id="passStatusBadge" class="badge badge-teal" style="font-size:0.95rem; padding:6px 14px;">通過檢定</span>
+            </div>
+            <h2 id="resultHeadline" style="font-size:1.38rem; color:var(--navy-dark); margin-bottom:6px;"></h2>
+            <p id="resultSubtext" style="color:var(--text-secondary); font-size:0.94rem;"></p>
+
+            <div class="result-summary-grid">
+              <div class="summary-pill"><span>答對題數</span><strong id="resCorrectCount">0 / 0</strong></div>
+              <div class="summary-pill"><span>整體正確率</span><strong id="resAccuracy">0%</strong></div>
+              <div class="summary-pill"><span>作答耗時</span><strong id="resTimeSpent">00:00</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="panel-title">
+          <span>各章節正確率與弱點分析</span>
+          <span class="badge badge-red">低於 70% 標示為弱點章節</span>
+        </div>
+        <div id="chapterBars" class="chapter-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="panel-title"><span>逐題詳解檢討</span></div>
+        <div class="filter-tabs" id="reviewFilterTabs">
+          <button class="tab-btn active" data-filter="all">全部題目</button>
+          <button class="tab-btn" data-filter="wrong">僅看錯題</button>
+          <button class="tab-btn" data-filter="flagged">僅看標記題</button>
+        </div>
+        <div id="reviewList" class="review-list"></div>
+
+        <div class="result-actions">
+          <button id="retryWrongBtn" class="btn btn-red">一鍵重練本次錯題</button>
+          <button id="retryExamBtn" class="btn btn-primary">再考一次</button>
+          <button id="backHomeBtn" class="btn btn-outline">返回主選單</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 自訂 Modal 對話框 (取代 alert / confirm) -->
+  <div id="customModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">提示</h3>
+      <p id="modalBody" class="modal-body"></p>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="btn btn-outline btn-sm">取消</button>
+        <button id="modalConfirmBtn" class="btn btn-primary btn-sm">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       一、11 大章節定義與 160 題完整題庫（消防署 114 年版《救護技術員教科書》）
+       ========================================================================== */
+    const CHAPTER_LIST = [
+      { id: "Ch01", name: "Ch01 臺灣緊急醫療救護體系與法規" },
+      { id: "Ch02", name: "Ch02 人體基本解剖與生理學" },
+      { id: "Ch03", name: "Ch03 緊急醫療救護職業安全" },
+      { id: "Ch04", name: "Ch04 到院前五級檢傷概論" },
+      { id: "Ch05", name: "Ch05 緊急救護技術" },
+      { id: "Ch06", name: "Ch06 病人評估" },
+      { id: "Ch07", name: "Ch07 常見非外傷評估與處置" },
+      { id: "Ch08", name: "Ch08 常見外傷評估與處置" },
+      { id: "Ch09-10", name: "Ch09-10 小兒、孕婦與長者救護" },
+      { id: "Ch11-13", name: "Ch11-13 行為急症、轉診與環境急症" },
+      { id: "Ch14-16", name: "Ch14-16 空中救護、核生化與大量傷病患" }
+    ];
+
+    const QUESTION_BANK = [
+      // ==================== Ch01 臺灣緊急醫療救護體系與法規 (15題: id 1-15) ====================
+      {
+        id: 1, chapter: "Ch01",
+        question: "依《救護技術員管理辦法》規定，初級救護技術員（EMT-1）之初訓課程時數與繼續教育（複訓）規定，下列何者正確？",
+        options: [
+          "初訓至少 40 小時；證書效期 3 年，每 3 年應完成 24 小時以上繼續教育",
+          "初訓至少 24 小時；證書效期 5 年，每 5 年應完成 16 小時繼續教育",
+          "初訓至少 120 小時；證書效期 2 年，每年應完成 12 小時繼續教育",
+          "初訓至少 40 小時；證書永久有效，不需接受繼續教育"
+        ],
+        answer: 0,
+        explanation: "依《救護技術員管理辦法》，EMT-1 初訓課程為 40 小時（實務各單位可加課），證書有效期限 3 年，效期內須完成 24 小時以上繼續教育方可展延。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 2, chapter: "Ch01",
+        question: "依《緊急醫療救護法》規定，我國救護車分為一般救護車與加護救護車。下列關於消防救護車編號代碼與車身標示之敘述，何者正確？",
+        options: [
+          "一般救護車代碼 91–94，加護救護車代碼 95–96；車身為白底紅十字並標示核可字號",
+          "一般救護車代碼 91–92，加護救護車代碼 93–98；車身須為全黃色",
+          "一般救護車與加護救護車外觀完全相同，不須標示許可字號",
+          "加護救護車代碼為 99，且僅限醫學中心擁有"
+        ],
+        answer: 0,
+        explanation: "消防機關一般救護車代碼為 91–94、加護救護車為 95–96；法定救護車外觀為白底紅十字，並須於車身標示機構名稱與衛生局核可字號（加護救護車另標示「加」字）。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 3, chapter: "Ch01",
+        question: "依《緊急醫療救護法》第 18 條規定，救護車出勤救護傷病患時，車上人員配置之法定要求為何？",
+        options: [
+          "至少 1 名救護人員即可出勤",
+          "應有救護人員 2 名以上出勤；加護救護車至少應有 1 名為醫師、護理人員或中級以上救護技術員",
+          "一般救護車須配置 3 名 EMT-1，加護救護車須配置 2 名醫師",
+          "僅夜間出勤才需 2 名救護人員"
+        ],
+        answer: 1,
+        explanation: "《緊急醫療救護法》第 18 條明定，救護車於救護傷病患及運送病人時，應有救護人員 2 名以上出勤；加護救護車至少應有 1 名為醫師、護理人員或 EMT-2/EMT-P。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 4, chapter: "Ch01",
+        question: "下列哪一項處置「超出」初級救護技術員（EMT-1）法定得施行之救護項目範圍？",
+        options: [
+          "檢傷分類、初步評估與生命徵象量測",
+          "執行 CPR、操作 AED、給氧與止血包紮固定",
+          "建立周邊靜脈輸液管路（IV）與執行氣管內插管",
+          "協助病人使用其隨身攜帶之醫師處方藥物（如 NTG、支氣管擴張劑）"
+        ],
+        answer: 2,
+        explanation: "周邊靜脈輸液屬於 EMT-2 以上權限，氣管內插管屬於 EMT-P 權限；EMT-1 不可執行侵入性給藥、靜脈注射或氣管插管。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 5, chapter: "Ch01",
+        question: "依《緊急醫療救護法》規定，救護車之法定使用範圍不包含下列何者？",
+        options: [
+          "緊急傷病患之現場救護與送醫",
+          "醫院間危急病人之轉診運送",
+          "大型活動或災害現場之救護待命",
+          "接送行動不便之非緊急民眾前往醫院例行復健或領藥"
+        ],
+        answer: 3,
+        explanation: "救護車不得作為非救護用途（如一般復健接送、交通車等），違者將依《緊急醫療救護法》處以罰鍰。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 6, chapter: "Ch01",
+        question: "關於國際緊急醫療救護體系（EMSS）之比較，下列敘述何者正確？",
+        options: [
+          "英美體系強調「將病人快速送至醫師處」，以救護技術員（EMT）為主力；臺灣主要採行此模式",
+          "德法體系強調「將病人送至醫師處」，現場完全不派醫師",
+          "臺灣完全採用德法體系，每輛消防救護車皆配置急診專科醫師",
+          "混合體系僅存在於航空救護，不適用於地面救護"
+        ],
+        answer: 0,
+        explanation: "英美體系（Anglo-American）以 EMT 為主力將病人穩定送醫；德法體系（Franco-German）則由醫師隨車出勤至現場診治。臺灣目前以英美體系為主。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 7, chapter: "Ch01",
+        question: "關於「醫療指導醫師（Medical Director）」在緊急醫療救護體系中的職責，下列何者錯誤？",
+        options: [
+          "訂定到院前緊急救護預立醫療流程（Standing Orders）",
+          "執行救護品質監測、病例抽查與線上醫療指導",
+          "協助救護技術員之教育訓練與考核",
+          "親自駕駛消防救護車前往所有一般救護案件"
+        ],
+        answer: 3,
+        explanation: "醫療指導醫師負責制定預立醫囑、線上/離線醫療指導、品管審查與教育訓練，並非親自駕駛救護車出勤。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 8, chapter: "Ch01",
+        question: "依《緊急醫療救護法》第 34 條規定，救護人員填寫之「救護紀錄表」應由所屬機關（構）至少保存幾年？",
+        options: ["1 年", "3 年", "5 年", "7 年"],
+        answer: 3,
+        explanation: "依《緊急醫療救護法》第 34 條，救護紀錄表應至少保存 7 年，以供醫療品質管理、研究或法律舉證之用。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 9, chapter: "Ch01",
+        question: "依《緊急醫療救護法》第 14-2 條（善良撒瑪利亞人條款），救護人員以外之人，為免除他人生命之急迫危險，使用緊急救護設備或施予急救措施者，適用民法、刑法何種規定？",
+        options: [
+          "緊急避難免責規定",
+          "加重過失責任規定",
+          "強制賠償規定",
+          "僅限醫護人員適用，一般民眾不適用"
+        ],
+        answer: 0,
+        explanation: "第 14-2 條明定非救護人員於緊急狀況下施予急救適用民刑法「緊急避難免責」規定，鼓勵民眾安心施行 CPR 與使用 AED；救護人員於非值勤期間亦同。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 10, chapter: "Ch01",
+        question: "關於救護人員對傷病患個人資料與病情之「隱私保護」原則，下列何者正確？",
+        options: [
+          "救護現場拍攝傷病患照片上傳社群媒體分享，只要不寫出全名就合法",
+          "除依法令規定或交接醫療院所必要資訊外，不得無故洩漏因執行業務知悉之病人秘密",
+          "圍觀民眾詢問傷病患姓名與住址時，應詳細告知以示公開透明",
+          "救護紀錄表可隨意丟棄於一般垃圾桶"
+        ],
+        answer: 1,
+        explanation: "依《緊急醫療救護法》與《個人資料保護法》，救護人員對因業務知悉之病人隱私負有保密義務，不可外洩或任意拍攝上傳。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 11, chapter: "Ch01",
+        question: "當傷病患意識清醒、具行為能力且拒絕接受救護人員處置或送醫時，EMT-1 最正確的處理方式為何？",
+        options: [
+          "直接轉身離開，不需留下任何紀錄",
+          "強行將病人綁上擔架送醫",
+          "向病人充分說明不就醫的潛在風險，確認其仍拒絕後，請其（或見證人）於救護紀錄表簽署拒送聲明",
+          "請圍觀路人代為決定是否送醫"
+        ],
+        answer: 2,
+        explanation: "意識清醒且具決定能力之成人有權拒絕救護；救護人員應清楚告知風險並完整記錄，請病人或見證人簽署拒送切結以保障雙方權益。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 12, chapter: "Ch01",
+        question: "依我國《緊急醫療救護法》，救護技術員共分為哪三個等級？",
+        options: [
+          "初級（EMT-1）、中級（EMT-2）、高級（EMT-P）",
+          "一級（EMT-A）、二級（EMT-B）、三級（EMT-C）",
+          "基礎級、進階級、專家級",
+          "實習級、正式級、指導級"
+        ],
+        answer: 0,
+        explanation: "我國救護技術員法定分為初級（EMT-1）、中級（EMT-2）及高級（EMT-P）三個等級。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 13, chapter: "Ch01",
+        question: "關於救護紀錄表的填寫原則，下列何者錯誤？",
+        options: [
+          "應客觀、詳實記錄生命徵象、評估發現與處置時間",
+          "若書寫錯誤應畫單線更正並簽名，不可使用立可白塗改",
+          "可依據個人猜測直接寫下醫療診斷（例如確診為急性心肌梗塞）",
+          "應一式兩聯（或電子化傳輸），一聯交由接收醫院作為後續治療參考"
+        ],
+        answer: 2,
+        explanation: "EMT-1 應記錄客觀症狀與評估發現（如主訴胸悶、冒冷汗），而非下醫療診斷；紀錄錯誤應畫線更正簽名，不可塗改。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 14, chapter: "Ch01",
+        question: "在臺灣緊急醫療救護體系中，「生命之鏈（Chain of Survival）」針對院外心跳停止（OHCA）之環節，下列何者為最首要的第一環？",
+        options: [
+          "儘早進行高級心臟救命術（ACLS）",
+          "儘早辨識心跳停止並啟動緊急醫療救護系統（撥打 119）",
+          "儘早進行復健治療",
+          "儘早送至加護病房執行低溫療法"
+        ],
+        answer: 1,
+        explanation: "OHCA 生命之鏈順序為：儘早啟動 119 → 儘早高品質 CPR → 儘早去顫（AED）→ 進階復甦 → 心跳恢復後整合照護 → 復原。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+      {
+        id: 15, chapter: "Ch01",
+        question: "依《緊急醫療救護法》規定，救護車應裝設警鳴器及紅色閃光燈，其使用時機為何？",
+        options: [
+          "只要趕時間回分隊吃飯就可以開啟",
+          "僅限執行緊急救護勤務、運送緊急傷病患時使用",
+          "任何時間只要遇到塞車皆可開啟",
+          "僅限夜間視線不良時使用"
+        ],
+        answer: 1,
+        explanation: "依《緊急醫療救護法》第 17 條，救護車非因情況緊急，不得使用警鳴器及紅色閃光燈。",
+        reference: "Ch01 臺灣緊急醫療救護體系與法規"
+      },
+
+      // ==================== Ch02 人體基本解剖與生理學 (12題: id 16-27) ====================
+      {
+        id: 16, chapter: "Ch02",
+        question: "在標準解剖學姿勢（Anatomical Position）中，人體雙手手掌應朝向哪個方向？",
+        options: ["朝向後方", "朝向身體內側（貼緊大腿）", "朝向前方（拇指朝向外側）", "雙手自然垂放握拳"],
+        answer: 2,
+        explanation: "標準解剖姿勢為：直立、雙眼平視前方、雙腳微開、雙臂垂於身體兩側且「手掌朝向前方」。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 17, chapter: "Ch02",
+        question: "關於解剖學方位名詞的應用，下列敘述何者正確？",
+        options: [
+          "手腕位於手肘的「近端（Proximal）」",
+          "膝蓋位於腳踝的「近端（Proximal）」",
+          "耳朵位於鼻子的「內側（Medial）」",
+          "心臟位於胸骨的「淺層（Superficial）」"
+        ],
+        answer: 1,
+        explanation: "膝蓋比腳踝更靠近軀幹附著點，故膝蓋位於腳踝的近端；耳朵位於鼻子的外側；心臟位於胸骨的深層。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 18, chapter: "Ch02",
+        question: "人體肺部進行氧氣與二氧化碳「氣體交換」的主要微細構造為何？",
+        options: ["氣管", "主支氣管", "肺泡（Alveoli）與微血管網", "咽喉"],
+        answer: 2,
+        explanation: "肺泡壁極薄且外圍包覆豐富的微血管網，是人體進行外呼吸氣體擴散交換的核心場所。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 19, chapter: "Ch02",
+        question: "關於正常「吸氣」時的呼吸力學機轉，下列敘述何者正確？",
+        options: [
+          "橫膈膜收縮下降、肋間外肌收縮使胸廓擴大、胸內壓下降，空氣被吸入肺部",
+          "橫膈膜放鬆上升、胸廓縮小，將空氣擠入肺部",
+          "吸氣是被動過程，完全不需要肌肉收縮",
+          "控制呼吸節律的基本中樞位於大腦額葉"
+        ],
+        answer: 0,
+        explanation: "吸氣為主動過程：延腦呼吸中樞發出訊號，使橫膈膜收縮下降、胸腔容積變大、肺內壓低於大氣壓而吸入空氣；正常平靜呼氣則為被動放鬆過程。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 20, chapter: "Ch02",
+        question: "關於心臟四個腔室與體循環、肺循環之功能，下列何者正確？",
+        options: [
+          "左心室將充氧血打入主動脈，展開供應全身組織的體循環",
+          "右心室將充氧血打入肺靜脈",
+          "左心房接收來自上下腔靜脈的缺氧血",
+          "右心室壁肌肉是心臟四個腔室中最厚的"
+        ],
+        answer: 0,
+        explanation: "左心室肌肉最厚，負責將充氧血打入主動脈進行體循環；右心室將缺氧血打入肺動脈進行肺循環。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 21, chapter: "Ch02",
+        question: "下列哪一組「正常休息狀態生命徵象（呼吸／脈搏）」與年齡層的配對最正確？",
+        options: [
+          "成人：呼吸 12–20 次/分、脈搏 60–100 次/分",
+          "嬰兒（<1歲）：呼吸 10–15 次/分、脈搏 50–70 次/分",
+          "兒童（1–8歲）：呼吸 40–60 次/分、脈搏 160–200 次/分",
+          "成人：呼吸 25–35 次/分、脈搏 110–130 次/分"
+        ],
+        answer: 0,
+        explanation: "年齡越小，正常呼吸與脈搏速率越快。成人正常呼吸 12–20 次/分、脈搏 60–100 次/分；兒童呼吸約 15–30、脈搏約 80–120；嬰兒呼吸約 25–50、脈搏約 100–160。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 22, chapter: "Ch02",
+        question: "當人體處於緊急危險、劇痛或大量失血時，自律神經系統中的「交感神經」會被高度活化，此時會出現下列何種生理反應？",
+        options: [
+          "心跳減慢、瞳孔縮小、周邊血管擴張",
+          "心跳加快、支氣管擴張、周邊血管收縮（皮膚蒼白濕冷）",
+          "血壓驟降、腸胃蠕動大幅增加",
+          "呼吸停止、瞳孔無對光反應"
+        ],
+        answer: 1,
+        explanation: "交感神經負責「戰或逃（Fight or Flight）」反應：心跳加速、心肌收縮增強、周邊血管收縮以維持重要器官灌流、支氣管擴張、瞳孔放大。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 23, chapter: "Ch02",
+        question: "關於人體神經系統的分類，下列何者屬於「中樞神經系統（CNS）」？",
+        options: [
+          "腦部與脊髓",
+          "十二對腦神經與三十一對脊神經",
+          "交感神經與副交感神經",
+          "四肢的感覺神經與運動神經"
+        ],
+        answer: 0,
+        explanation: "中樞神經系統由「腦」與「脊髓」組成；其餘延伸出去的腦神經、脊神經與自律神經均屬周邊神經系統（PNS）。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 24, chapter: "Ch02",
+        question: "人體骨骼分為中軸骨骼與附肢骨骼。下列哪一處骨折最容易在體內造成致命性的大量內出血（可能達 1000–2000 mL 以上）？",
+        options: ["鎖骨骨折", "前臂橈骨骨折", "骨盆骨折或股骨（大腿骨）骨折", "手指指骨骨折"],
+        answer: 2,
+        explanation: "骨盆腔內有豐富靜脈叢與大血管，骨盆骨折可失血達 2000 mL 以上；單側股骨幹骨折亦可失血 1000–1500 mL，皆極易引發低血容積休克。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 25, chapter: "Ch02",
+        question: "人體皮膚由外而內分為三層構造，依序為何？",
+        options: [
+          "表皮層 → 真皮層 → 皮下組織",
+          "真皮層 → 表皮層 → 肌肉層",
+          "皮下組織 → 真皮層 → 表皮層",
+          "角質層 → 骨骼層 → 表皮層"
+        ],
+        answer: 0,
+        explanation: "皮膚由外至內為：表皮層（最外層保護）、真皮層（含血管、神經末梢、汗腺、毛囊）、皮下組織（脂肪與結締組織，具保溫緩衝功能）。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 26, chapter: "Ch02",
+        question: "從生理學角度而言，「休克（Shock）」最核心的定義為何？",
+        options: [
+          "病人受到驚嚇而大哭",
+          "全身組織與器官的血液灌流不足，導致細胞缺氧與代謝異常",
+          "單純的體溫升高超過 38℃",
+          "短暫的血壓升高現象"
+        ],
+        answer: 1,
+        explanation: "休克的本質是「組織灌流不足（Hypoperfusion）」，無論成因為失血、心因性或過敏，最終都會造成細胞無法獲得足夠氧氣而走向器官衰竭。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+      {
+        id: 27, chapter: "Ch02",
+        question: "人體腹腔分為四個象限（RUQ、LUQ、RLQ、LLQ），其中「肝臟」主要位於哪一個象限？",
+        options: ["右上腹（RUQ）", "左上腹（LUQ）", "右下腹（RLQ）", "左下腹（LLQ）"],
+        answer: 0,
+        explanation: "肝臟與膽囊主要位於右上腹（RUQ）；脾臟與胃主要位於左上腹（LUQ）；盲腸與闌尾位於右下腹（RLQ）。",
+        reference: "Ch02 人體基本解剖與生理學"
+      },
+
+      // ==================== Ch03 緊急醫療救護職業安全 (12題: id 28-39) ====================
+      {
+        id: 28, chapter: "Ch03",
+        question: "關於緊急救護「標準防護措施（Standard Precautions）」的核心觀念，下列何者正確？",
+        options: [
+          "僅針對已知患有 B 肝或愛滋病的病人配戴手套",
+          "應視所有病人的血液、體液、分泌物及排泄物皆具有潛在傳染性，接觸前均須採取適當防護",
+          "只要病人外觀沒有流血，就不需要戴手套與口罩",
+          "手部有小傷口時不需包紮，直接戴手套即可"
+        ],
+        answer: 1,
+        explanation: "標準防護措施要求救護人員視所有病人的血液與體液皆具傳染風險，一律採取適當個人防護裝備（PPE）與手部衛生。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 29, chapter: "Ch03",
+        question: "脫除個人防護裝備（PPE，包含手套、隔離衣、護目鏡、口罩）時，為避免自我污染，下列哪一項順序原則最正確？",
+        options: [
+          "先脫口罩 → 再脫護目鏡 → 最後脫手套",
+          "先脫最髒的手套（或與隔離衣一併脫除）→ 護目鏡 → 最後才脫除口罩，且脫除後務必落實手部衛生",
+          "順序不重要，全部一起拉下來即可",
+          "先脫隔離衣，戴著手套直接觸摸臉部脫下口罩"
+        ],
+        answer: 1,
+        explanation: "脫除 PPE 應由最易受污染的部位開始（先脫手套），最後才脫除保護呼吸道的口罩，並於過程中及完成後落實洗手或乾洗手。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 30, chapter: "Ch03",
+        question: "當救護對象為疑似開放性肺結核、麻疹或水痘等「空氣傳染」疾病病人時，救護人員應配戴何種口罩並執行什麼動作？",
+        options: [
+          "一般布口罩即可",
+          "N95（或同等級以上）口罩，且配戴後須執行「密合度檢點（Seal Check）」",
+          "僅需配戴活性碳口罩",
+          "不需戴口罩，只要把救護車窗戶打開即可"
+        ],
+        answer: 1,
+        explanation: "空氣傳染病原微粒極小，救護人員須配戴 N95 口罩並執行正負壓密合度檢點（Seal Check），同時讓病人配戴外科口罩。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 31, chapter: "Ch03",
+        question: "救護人員在現場不慎被使用過的針頭扎傷，或眼睛遭病人血液噴濺時，第一時間最正確的處置為何？",
+        options: [
+          "立即用力擠壓傷口把血擠乾，再用雙氧水浸泡",
+          "針扎處以大量流動清水與肥皂清洗（切勿用力擠壓傷口）、黏膜處以大量清水或生理食鹽水沖洗至少 15 分鐘，並立即通報單位與就醫評估",
+          "貼上 OK 繃繼續出勤，下班再說",
+          "立即以 95% 酒精直接沖洗眼睛"
+        ],
+        answer: 1,
+        explanation: "針扎傷口切忌用力擠壓（以免微血管破裂加速病原進入循環），應以大量流動清水及肥皂清洗；眼睛黏膜則以大量生理食鹽水或清水沖洗，並儘速通報與接受暴露後預防性評估。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 32, chapter: "Ch03",
+        question: "搬運擔架或抬舉傷病患時，下列哪一項人體工學動作最能有效預防下背傷害？",
+        options: [
+          "伸直雙腿、彎曲腰部將重物拉起",
+          "雙腳與肩同寬站穩、屈膝挺背、運用大腿肌力垂直抬起，並將負重盡量貼近身體重心",
+          "抬起時順勢扭轉腰部將擔架轉向",
+          "雙手伸到最直、讓重物遠離身體以保持清潔"
+        ],
+        answer: 1,
+        explanation: "安全搬運黃金原則：屈膝不彎腰、背部保持挺直、重物貼近身體重心、移動時轉動雙腳而非扭轉腰部、團隊同步口令。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 33, chapter: "Ch03",
+        question: "救護車抵達高速公路或快速道路車禍現場時，為保護現場救護人員免遭二次追撞，救護車應如何停放？",
+        options: [
+          "停放在事故車輛下游（前方）100 公尺處",
+          "停放在事故現場上游（來車方向）適當距離並略呈斜角作為緩衝防護，開啟警示燈，人員下車務必穿著反光背心",
+          "直接停在內側快車道中央且關閉所有車燈",
+          "逆向開進事故現場"
+        ],
+        answer: 1,
+        explanation: "道路事故停放原則為「上游斜停緩衝防護」、開啟警示燈、設置三角警示牌，且所有人員下車前必穿高能見度反光背心，隨時面向來車方向保持警覺。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 34, chapter: "Ch03",
+        question: "關於救護車執行緊急勤務時的行車安全原則，通過紅燈路口時下列何者正確？",
+        options: [
+          "只要開啟警鳴器與閃光燈，即可完全不減速直接高速衝過紅燈",
+          "即使開啟警鳴器與閃光燈，通過紅燈路口仍須減速、必要時完全停止，確認各向來車皆已禮讓後再謹慎通過",
+          "只需按喇叭即可，不需要左右察看",
+          "紅燈時應關閉警鳴器悄悄通過"
+        ],
+        answer: 1,
+        explanation: "救護車雖具優先路權，但絕無「絕對路權」。通過紅燈路口務必減速停看聽，確認橫向車流皆已停讓後方可通過，避免釀成嚴重車禍。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 35, chapter: "Ch03",
+        question: "救護現場安全評估的優先順序為何？",
+        options: [
+          "病人安全 → 自身安全 → 團隊安全",
+          "自身安全 → 團隊安全 → 病人安全",
+          "器材安全 → 病人安全 → 自身安全",
+          "家屬安全 → 病人安全 → 自身安全"
+        ],
+        answer: 1,
+        explanation: "永遠以「自身安全第一、團隊安全第二、病人安全第三」為最高準則，避免救護人員成為下一個傷病患。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 36, chapter: "Ch03",
+        question: "到達一處疑似電擊傷現場，發現傷患倒臥在斷落的高壓電線旁且仍有火花冒出，EMT-1 應如何處置？",
+        options: [
+          "立即衝上前用雙手拉住傷患衣服將其拖開",
+          "找一根潮濕的木棍把電線撥開",
+          "保持安全距離、設立警戒區阻止他人靠近，立即通報電力公司斷電，待確認無漏電危險後方可接近救護",
+          "先潑水滅掉火花再救人"
+        ],
+        answer: 2,
+        explanation: "高壓電現場極度危險（包含跨步電壓風險），不可使用木棍撥線或潑水，應保持安全距離並等待電力公司確認斷電後方可進入。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 37, chapter: "Ch03",
+        question: "關於救護人員面對重大創傷或大量傷病患勤務後可能產生的「創傷壓力反應（CIS）」，下列調適觀念何者正確？",
+        options: [
+          "感到焦慮、失眠或情緒低落代表不適任救護員，應該隱瞞不說",
+          "這是面對異常事件時的正常心理反應，應適時與同儕傾訴、尋求單位心理輔導（CISM）與維持規律作息",
+          "可以靠大量飲酒來幫助入睡與忘記現場畫面",
+          "立即辭職是唯一的解決方法"
+        ],
+        answer: 1,
+        explanation: "重大事件後出現壓力反應屬正常現象，應透過同儕支持、專業心理諮商（CISM）與健康生活作息調適，避免以酒精或壓抑方式處理。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 38, chapter: "Ch03",
+        question: "在處理完帶有血漬的尖銳物品（如破碎玻璃、用過的採血針）時，下列處置何者正確？",
+        options: [
+          "雙手將針頭套回針蓋後丟入一般垃圾袋",
+          "切勿回套針蓋，應直接丟入防穿刺的感染性尖銳廢棄物收集桶",
+          "用紙巾包起來放進口袋帶回分隊",
+          "直接丟棄在現場地上由清潔人員處理"
+        ],
+        answer: 1,
+        explanation: "預防針扎最關鍵原則為「絕不回套針蓋」，使用後應立即投入硬質防穿刺尖銳物收集盒。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+      {
+        id: 39, chapter: "Ch03",
+        question: "救護車進入狹窄巷弄倒車時，副駕駛座救護人員最正確的配合方式為何？",
+        options: [
+          "留在車內滑手機，交給駕駛自己看後照鏡",
+          "下車站在車輛後方側邊（駕駛後照鏡可視範圍內），以明確手勢與口令引導倒車並注意死角行人",
+          "站在車輛正後方死角處拍打車尾",
+          "大喊催促駕駛加速倒車"
+        ],
+        answer: 1,
+        explanation: "救護車倒車時應由副手下車擔任引導員，站在駕駛側後方可視範圍內，確保無行人與障礙物，降低倒車肇事風險。",
+        reference: "Ch03 緊急醫療救護職業安全"
+      },
+
+      // ==================== Ch04 到院前五級檢傷概論 (12題: id 40-51) ====================
+      {
+        id: 40, chapter: "Ch04",
+        question: "臺灣「到院前五級檢傷分類（延伸自 TTAS 架構）」由最嚴重至最輕微的五個等級依序為何？",
+        options: [
+          "一級急救復甦、二級危急、三級緊急、四級次緊急、五級非緊急",
+          "一級極重、二級重度、三級中度、四級輕度、五級觀察",
+          "一級紅牌、二級橙牌、三級黃牌、四級綠牌、五級黑牌",
+          "一級致命、二級休克、三級外傷、四級內科、五級精神"
+        ],
+        answer: 0,
+        explanation: "臺灣到院前五級檢傷分為：一級急救復甦、二級危急、三級緊急、四級次緊急、五級非緊急。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 41, chapter: "Ch04",
+        question: "在到院前五級檢傷中，第一級「急救復甦」的操作型定義為何？",
+        options: [
+          "生命徵象穩定但疼痛指數達 5 分者",
+          "生命徵象極度不穩定、無法在現場維持穩定，必須立即進行急救復甦處置者",
+          "需要送醫但不需給予氧氣者",
+          "慢性病症狀持續超過一週者"
+        ],
+        answer: 1,
+        explanation: "第一級「急救復甦」代表病人正面臨立即生命威脅（如 OHCA、嚴重呼吸道阻塞、極度休克），無法在現場穩定，須立刻施予復甦急救。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 42, chapter: "Ch04",
+        question: "在到院前五級檢傷中，第二級「危急」的操作型定義為何？",
+        options: [
+          "需要緊急救護處置才能穩定，或潛在危及生命、短時間內可能快速惡化者",
+          "完全不需要任何處置，僅需心理安撫者",
+          "已明顯死亡且出現屍僵者",
+          "輕微感冒流鼻水但生命徵象正常者"
+        ],
+        answer: 0,
+        explanation: "第二級「危急」係指目前雖未達立即復甦，但潛在威脅生命或肢體、短時間內可能惡化，需立即處置與優先送醫之病人。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 43, chapter: "Ch04",
+        question: "進行到院前五級檢傷時，決定檢傷級數的「主要調節變數（Modifiers）」包含下列哪些項目？",
+        options: [
+          "生命徵象（呼吸、血壓、血氧）、意識狀態（GCS）、疼痛嚴重度與受傷機轉",
+          "病人的職業、健保卡餘額與家屬人數",
+          "救護車距離醫院的公里數",
+          "當天的氣溫與天氣狀況"
+        ],
+        answer: 0,
+        explanation: "五級檢傷以主訴為基礎，結合主要調節變數（生命徵象、GCS、疼痛分數、高能量受傷機轉、出血傾向等）進行客觀分級。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 44, chapter: "Ch04",
+        question: "【檢傷情境題】救護人員抵達現場，發現一名 68 歲男性倒臥客廳、無意識、無正常呼吸、觸摸無頸動脈搏動（OHCA）。請問該病人屬到院前五級檢傷第幾級？",
+        options: ["第一級（急救復甦）", "第二級（危急）", "第三級（緊急）", "第四級（次緊急）"],
+        answer: 0,
+        explanation: "到院前心肺功能停止（OHCA）須立即施行 CPR 與 AED 電擊，屬最嚴重的「第一級（急救復甦）」。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 45, chapter: "Ch04",
+        question: "【檢傷情境題】一名 55 歲男性主訴突發劇烈胸悶壓迫感並輻射至左肩、冒冷汗、呼吸稍喘，血壓 102/68 mmHg、SpO2 94%、GCS 15 分。此疑似急性冠心症病人應歸類為第幾級？",
+        options: ["第一級（急救復甦）", "第二級（危急）", "第四級（次緊急）", "第五級（非緊急）"],
+        answer: 1,
+        explanation: "典型心因性胸痛合併冒冷汗屬潛在危及生命、隨時可能惡化為心肌梗塞或心律不整之個案，歸類為「第二級（危急）」。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 46, chapter: "Ch04",
+        question: "【檢傷情境題】一名 22 歲大學生打籃球不慎扭傷右腳踝，局部微腫、疼痛分數 3 分，意識清醒、呼吸 16 次/分、脈搏 78 次/分、血壓 118/74 mmHg、SpO2 99%。該傷患最符合第幾級？",
+        options: ["第一級（急救復甦）", "第二級（危急）", "第四級（次緊急）", "第五級（非緊急）"],
+        answer: 2,
+        explanation: "單純輕微肢體扭傷或表淺擦傷、疼痛輕微且生命徵象完全穩定者，多歸類為「第四級（次緊急）」。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 47, chapter: "Ch04",
+        question: "【檢傷情境題】一名 70 歲長者因慢性高血壓藥物快吃完了，無任何身體不適、生命徵象完全正常，撥打 119 希望救護車載他去醫院門診領藥。此案應歸類為第幾級？",
+        options: ["第二級（危急）", "第三級（緊急）", "第四級（次緊急）", "第五級（非緊急）"],
+        answer: 3,
+        explanation: "慢性病常規領藥、無急性症狀且生命徵象正常者，屬於「第五級（非緊急）」。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 48, chapter: "Ch04",
+        question: "【檢傷情境題】一名車禍傷患被發現時 GCS 為 7 分（E1V2M4）、呼吸速率 8 次/分且有鼾聲、SpO2 84%、血壓 82/50 mmHg。請問應判為第幾級？",
+        options: ["第一級（急救復甦）", "第三級（緊急）", "第四級（次緊急）", "第五級（非緊急）"],
+        answer: 0,
+        explanation: "GCS ≤ 8 分、呼吸 < 10 次/分、SpO2 < 90% 且低血壓休克，屬於生命徵象極度不穩、需立即介入維持呼吸道與復甦的「第一級（急救復甦）」。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 49, chapter: "Ch04",
+        question: "下列哪一項生命徵象數值，屬於到院前「危急個案」的判斷指標？",
+        options: [
+          "成人呼吸速率 14 次/分",
+          "成人收縮壓 < 90 mmHg 或血氧飽和度（SpO2）< 90%",
+          "成人脈搏 76 次/分",
+          "成人體溫 37.0℃"
+        ],
+        answer: 1,
+        explanation: "成人危急生理指標包含：意識不清、呼吸 < 10 或 > 29 次/分、收縮壓 < 90 mmHg、SpO2 < 90%、脈搏過快或過慢等。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 50, chapter: "Ch04",
+        question: "到院前五級檢傷中，將病人分類的主要目的「不包含」下列何者？",
+        options: [
+          "協助救護人員辨識危急個案，決定優先處置順序",
+          "協助選擇適當等級之急救責任醫院（如重度級急救責任醫院）",
+          "建立消防與急診端共通的嚴重度溝通語言，利於院前預警",
+          "用來決定向病人收取不同金額的救護車車資"
+        ],
+        answer: 3,
+        explanation: "到院前五級檢傷旨在快速辨識重症、適當分流送醫與院前預警，並非為了收取差別車資。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+      {
+        id: 51, chapter: "Ch04",
+        question: "若一名傷病患在送醫途中病情突然惡化（例如原本清醒三級，途中突然意識昏迷、血壓下降），救護人員應如何處理其檢傷級數？",
+        options: [
+          "維持原本現場判定的三級不變",
+          "檢傷是動態過程，應立即重新評估並升級為第一或第二級，同時通知接收醫院預作準備",
+          "等到達醫院後再由檢傷護理師決定，途中不需管它",
+          "先停車等待家屬同意再更改檢傷級數"
+        ],
+        answer: 1,
+        explanation: "病人病情隨時可能變化，檢傷必須隨再評估動態調整，若惡化應立即升級處置並提前無線電通報醫院。",
+        reference: "Ch04 到院前五級檢傷概論"
+      },
+
+      // ==================== Ch05 緊急救護技術 (25題: id 52-76) ====================
+      {
+        id: 52, chapter: "Ch05",
+        question: "執行成人高品質心肺復甦術（CPR）時，胸部按壓的速率與深度標準為何？",
+        options: [
+          "速率 80–100 次/分，深度 3–4 公分",
+          "速率 100–120 次/分，深度 5–6 公分",
+          "速率 120–150 次/分，深度至少 7 公分",
+          "速率 60–80 次/分，深度 4–5 公分"
+        ],
+        answer: 1,
+        explanation: "成人高品質 CPR 標準：速率 100–120 次/分、深度 5–6 公分、每次按壓後胸部完全回彈、中斷時間 < 10 秒、避免過度換氣。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 53, chapter: "Ch05",
+        question: "關於兒童（1歲至青春期）與嬰兒（<1歲）CPR 的胸部按壓深度，下列敘述何者正確？",
+        options: [
+          "兒童與嬰兒皆至少下壓 6 公分",
+          "兒童約 5 公分（胸廓前後徑 1/3）；嬰兒約 4 公分（胸廓前後徑 1/3）",
+          "兒童約 2 公分；嬰兒約 1 公分",
+          "嬰兒不可進行胸部按壓，只能給予人工呼吸"
+        ],
+        answer: 1,
+        explanation: "小兒 CPR 按壓深度皆為胸廓前後徑的 1/3，兒童約 5 公分，嬰兒約 4 公分。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 54, chapter: "Ch05",
+        question: "當 2 名救護技術員共同為一名 4 歲無呼吸無脈搏的兒童執行 CPR（尚未建立進階呼吸道）時，按壓與通氣比率應為多少？",
+        options: ["30：2", "15：2", "15：1", "5：1"],
+        answer: 1,
+        explanation: "成人單雙人皆為 30：2；兒童與嬰兒單人施救為 30：2，雙人施救時應改為 15：2。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 55, chapter: "Ch05",
+        question: "高品質 CPR 強調「每次按壓後須讓胸部完全回彈（Full Chest Recoil）」，其主要生理原因為何？",
+        options: [
+          "讓施救者手臂休息",
+          "讓胸腔恢復負壓，使靜脈血液能充分回流至心臟，增加下次按壓的心輸出量",
+          "避免壓斷病人的胸骨",
+          "為了讓 AED 更容易分析心律"
+        ],
+        answer: 1,
+        explanation: "若施救者雙手倚靠在胸口未完全回彈，會使胸內壓居高不下，阻礙靜脈血回流心臟，大幅降低冠狀動脈與腦部灌流。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 56, chapter: "Ch05",
+        question: "使用自動體外心臟電擊去顫器（AED）時，下列操作安全注意事項何者正確？",
+        options: [
+          "病人胸部潮濕時，應先迅速擦乾胸部皮膚再貼上電擊貼片",
+          "分析心律與按下電擊鈕時，可繼續壓胸以減少中斷",
+          "電擊貼片可直接貼在病人體內心律調節器（Pacemaker）正上方",
+          "電擊完畢後應立即關機並等待 2 分鐘看病人是否醒來"
+        ],
+        answer: 0,
+        explanation: "AED 使用前須擦乾潮濕胸壁、避開體內心律調節器至少 2.5 公分、分析與電擊時所有人須離開病人身體，電擊後應「立即恢復 CPR」。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 57, chapter: "Ch05",
+        question: "針對「小於 1 歲嬰幼兒」使用電擊去顫器時，教科書建議的優先使用順位為何？",
+        options: [
+          "1. 手動電擊器 → 2. 具劑量衰減器之 AED → 3. 無劑量衰減器之成人貼片（前後貼）",
+          "1. 成人貼片貼於左右鎖骨 → 2. 手動電擊器 → 3. 禁止使用",
+          "小於 1 歲嬰兒絕對禁止使用任何電擊器",
+          "1. 成人貼片剪半 → 2. 手動電擊器"
+        ],
+        answer: 0,
+        explanation: "小於 1 歲嬰幼兒電擊器使用順位：手動電擊器優先 → 具小兒劑量衰減器 AED → 無衰減器成人貼片（貼於前胸與後背，避免貼片相碰）。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 58, chapter: "Ch05",
+        question: "一名 50 歲男性用餐時突然雙手掐住脖子、無法發聲咳嗽但意識仍清醒，EMT-1 應立即採取何種處置？",
+        options: [
+          "立即給予大量開水吞嚥",
+          "站於病人後方施行腹部推擠（哈姆立克法），直到異物排出或病人喪失意識",
+          "請病人平躺立即開始 CPR",
+          "用力拍打病人臉頰"
+        ],
+        answer: 1,
+        explanation: "意識清醒之成人重度異物梗塞，應立即施行腹部推擠（哈姆立克法）；若病人喪失意識則平放地面立即開始 CPR（每次給氣前檢視口腔有無異物）。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 59, chapter: "Ch05",
+        question: "若發生重度異物梗塞且意識清醒的傷病患為「懷孕後期孕婦」或「極度肥胖者」，無法雙手環抱上腹部時，應改採何種手法？",
+        options: ["背部拍擊即可", "胸部按壓／胸戳法（施力於胸骨下半段）", "直接倒立拍打", "用力按壓下腹部"],
+        answer: 1,
+        explanation: "懷孕後期孕婦與極度肥胖者發生異物梗塞，應改採「胸部推擠（胸戳法）」，將拳頭置於胸骨中央向內推擠。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 60, chapter: "Ch05",
+        question: "一名 7 個月大嬰兒誤吞異物、臉色發紫、無法哭出聲音但仍有意識，正確的異物排除步驟為何？",
+        options: [
+          "施行腹部推擠 5 次",
+          "輪流執行 5 次背部拍擊（肩胛骨間）與 5 次胸部按壓（兩乳頭連線下方），直到異物排出或喪失意識",
+          "將手指伸入喉嚨深處盲目挖取",
+          "倒提雙腳大力搖晃"
+        ],
+        answer: 1,
+        explanation: "嬰兒異物梗塞禁止腹部推擠（易傷及內臟），應採頭低腳高姿勢交替執行「5 次拍背、5 次壓胸」，絕不可盲目挖取口中異物。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 61, chapter: "Ch05",
+        question: "對於「非外傷」且意識不清的病人，最常用於徒手打開呼吸道的方法為何？",
+        options: ["壓額抬下巴法（Head-tilt, Chin-lift）", "下顎推舉法（Jaw-thrust）", "頸部過度前屈法", "直接墊高枕頭"],
+        answer: 0,
+        explanation: "非外傷、無頸椎受傷疑慮之病人，使用「壓額抬下巴法」可有效解除舌根後墜造成的呼吸道阻塞。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 62, chapter: "Ch05",
+        question: "對於高處墜落或車禍「懷疑有頸椎損傷」且意識不清的傷患，應採用哪一種徒手打開呼吸道方法？",
+        options: ["壓額抬下巴法", "下顎推舉法（Jaw-thrust）", "拉舌頭法", "旋轉頭部法"],
+        answer: 1,
+        explanation: "懷疑頸椎損傷者應採「下顎推舉法」，在不移動頸椎的前提下將下顎往前上方推舉以打開呼吸道。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 63, chapter: "Ch05",
+        question: "關於口咽呼吸道（OPA）的適應症與尺寸量測方式，下列何者正確？",
+        options: [
+          "適用於所有呼吸喘的清醒病人，量測鼻尖至耳垂",
+          "僅適用於無意識且無咳嗽／嘔吐反射的病人，量測嘴角至耳垂（或下頷角）",
+          "適用於有嘔吐反射的半昏迷病人，量測眉心至下巴",
+          "任何病人只要打呼都應強制置入"
+        ],
+        answer: 1,
+        explanation: "OPA 僅能用於「無意識且無嘔吐反射」者，以免誘發嘔吐與喉頭痙攣；量測方式為病人嘴角至耳垂（或下頷角）。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 64, chapter: "Ch05",
+        question: "關於鼻咽呼吸道（NPA）的量測方式、使用對象與禁忌症，下列敘述何者正確？",
+        options: [
+          "量測鼻尖至耳垂；可用於意識不清但仍有嘔吐反射者；懷疑嚴重顏面創傷或顱底骨折時為禁忌",
+          "量測嘴角至耳垂；僅可用於完全無呼吸者",
+          "置入前不可使用水溶性潤滑劑，以免滑脫",
+          "遇到阻力時應加倍用力直接頂入"
+        ],
+        answer: 0,
+        explanation: "NPA 量測鼻尖至耳垂，置入前塗抹水溶性潤滑劑，可用於有嘔吐反射之意識改變病人；但懷疑顱底骨折時禁用，以免管路穿入顱腔。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 65, chapter: "Ch05",
+        question: "使用抽吸器清除病人口咽分泌物時，成人、兒童與嬰兒「單次抽吸時間」的上限分別為何？",
+        options: [
+          "成人 ≦ 15 秒、兒童 ≦ 10 秒、嬰兒 ≦ 5 秒",
+          "成人 ≦ 30 秒、兒童 ≦ 20 秒、嬰兒 ≦ 15 秒",
+          "不分年齡皆可持續抽吸 1 分鐘",
+          "成人 ≦ 5 秒、兒童 ≦ 3 秒、嬰兒不可抽吸"
+        ],
+        answer: 0,
+        explanation: "抽吸過久會導致嚴重低血氧與迷走神經反射，故單次抽吸上限為：成人 ≦ 15 秒、兒童 ≦ 10 秒、嬰兒 ≦ 5 秒，且置入時不抽吸、退出時旋轉抽吸。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 66, chapter: "Ch05",
+        question: "下列哪一種給氧設備與其標準建議流速及約略供氧濃度配對「正確」？",
+        options: [
+          "鼻導管（Nasal Cannula）：1–6 L/min（約 24–44%）",
+          "簡單面罩（Simple Mask）：1–4 L/min（約 80–90%）",
+          "非再吸入型面罩（NRM）：2–5 L/min（約 30–40%）",
+          "袋瓣罩甦醒球（BVM）接儲氣袋：4 L/min（約 95%）"
+        ],
+        answer: 0,
+        explanation: "標準給氧流速：鼻導管 1–6 L/min（24–44%）；簡單面罩 6–10 L/min（40–60%）；非再吸入型面罩 NRM 10–15 L/min（80–95%）；BVM 接儲氣袋 15 L/min（90–100%）。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 67, chapter: "Ch05",
+        question: "使用非再吸入型面罩（NRM）給予高濃度氧氣時，流速應設定為 10–15 L/min，且戴上病人口鼻前必須先完成什麼動作？",
+        options: [
+          "將儲氣袋摺疊收好",
+          "先以手指壓住面罩內單向閥，使儲氣袋預先充氣飽滿",
+          "先將兩側的排氣孔全部用膠帶封死",
+          "不需要任何準備，流速開到 5 L/min 直接戴上"
+        ],
+        answer: 1,
+        explanation: "NRM 須先開啟 10–15 L/min 並讓儲氣袋充滿氧氣後再戴上，以確保病人吸氣時儲氣袋維持至少 1/3–1/2 以上飽滿度。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 68, chapter: "Ch05",
+        question: "使用袋瓣罩甦醒球（BVM）為無呼吸但有脈搏的成人進行人工通氣時，建議的給氣頻率與時間為何？",
+        options: [
+          "每 5–6 秒給氣 1 次（約每分鐘 10–12 次），每次擠壓約 1 秒，見胸部微起伏即可",
+          "每 2 秒用力擠壓 1 次（約每分鐘 30 次）",
+          "每 15 秒給氣 1 次，每次用力將甦醒球壓到底持續 5 秒",
+          "不需接氧氣，越快擠壓越好"
+        ],
+        answer: 0,
+        explanation: "成人單純人工呼吸頻率為每 5–6 秒 1 次（10–12 次/分），每次約 1 秒、見胸廓微微隆起即可，避免過度換氣導致胃脹氣與靜脈回流受阻。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 69, chapter: "Ch05",
+        question: "單人操作袋瓣罩甦醒球（BVM）固定面罩於病人臉部時，標準的手勢稱為什麼？",
+        options: ["A-B 手勢", "C-E 扣法（拇指與食指呈 C 字壓住面罩，其餘三指呈 E 字托起下顎骨）", "V 字手勢", "單手按壓鼻樑法"],
+        answer: 1,
+        explanation: "C-E 扣法能同時確保面罩氣密貼合並維持下顎上提以保持呼吸道暢通；若有雙人操作，由一人雙手 C-E 固定面罩、另一人擠壓甦醒球效果更佳。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 70, chapter: "Ch05",
+        question: "遇到一般傷口出血時，最優先且最基本的止血方法為何？",
+        options: ["直接加壓止血法", "立即使用止血帶", "冰敷傷口", "塗抹止血草藥"],
+        answer: 0,
+        explanation: "除肢體致命性噴射大出血可直接上止血帶外，絕大多數外傷出血皆應優先以無菌紗布「直接加壓止血」。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 71, chapter: "Ch05",
+        question: "關於戰術止血帶（CAT）的使用原則，下列敘述何者正確？",
+        options: [
+          "綁紮於傷口近端約 5–7 公分處（避開關節），鎖緊至出血停止且遠端脈搏消失，並清楚標記綁紮時間",
+          "直接綁在手肘或膝蓋關節正上方最穩固",
+          "每 10 分鐘必須鬆開止血帶 1 分鐘讓血液流通",
+          "只要傷口有一點滲血就應該立刻綁上止血帶"
+        ],
+        answer: 0,
+        explanation: "止血帶用於肢體無法控制的致命大出血，綁於傷口近端 5–7 公分（或高而緊）、避開關節、鎖緊至止血並記錄時間，到院前不可隨意鬆開。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 72, chapter: "Ch05",
+        question: "當傷患於「腋下」或「鼠蹊部」等交界處發生無法上止血帶的致命性大出血，須執行「填塞止血（Wound Packing）」時，填塞後的持續直接加壓時間標準為何？",
+        options: [
+          "含止血藥劑紗布至少加壓 3 分鐘；一般無止血藥劑紗布至少加壓 10 分鐘",
+          "無論有無止血藥劑，皆加壓 30 秒即可",
+          "含止血藥劑紗布加壓 1 分鐘；一般紗布加壓 3 分鐘",
+          "填塞完畢後不需加壓，直接包紮即可"
+        ],
+        answer: 0,
+        explanation: "交界處大出血填塞止血標準：使用含止血藥劑紗布須持續強力直接加壓至少 3 分鐘；若為一般無止血藥劑紗布則須持續加壓至少 10 分鐘。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 73, chapter: "Ch05",
+        question: "為疑似頸椎損傷傷患量測「頸圈（Cervical Collar）」尺寸時，應量測傷患哪兩點之間的垂直距離？",
+        options: [
+          "下巴尖端至胸骨柄",
+          "斜方肌上緣（肩膀頂端）至下頷角（下巴底緣水平線）",
+          "耳垂至鎖骨中央",
+          "眉心至喉結"
+        ],
+        answer: 1,
+        explanation: "頸圈量測標準為傷患保持正中姿勢時，「斜方肌上緣至下頷角（下巴底緣）」之手指寬度距離，並對應頸圈塑膠硬框的量測線。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 74, chapter: "Ch05",
+        question: "替傷患上頸圈或將頭部擺正時，若出現下列哪一種狀況，應「立即停止」移動頸部，改以毛巾捲等就地固定於原位？",
+        options: [
+          "傷患表示有點緊張",
+          "移動時出現明顯阻力、劇烈頸部疼痛加劇、四肢麻木或呼吸道受阻",
+          "傷患說頸圈有點冰涼",
+          "傷患想要喝水"
+        ],
+        answer: 1,
+        explanation: "上頸圈與頭部擺正禁忌：若遇機械性阻力、疼痛加劇、出現神經學症狀（麻木、無力）或影響呼吸道，不可強行擺正，應就地以毛巾捲固定。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 75, chapter: "Ch05",
+        question: "關於脫困器（KED）的使用時機，下列何者最恰當？",
+        options: [
+          "車禍受困車內、生命徵象穩定且疑似脊椎損傷之坐姿傷患，作為輔助脫困固定器材",
+          "車禍現場車輛起火燃燒、需 10 秒內緊急拖出的傷患",
+          "無呼吸無脈搏（OHCA）需要立刻 CPR 的傷患",
+          "所有輕微擦傷的車禍傷患都必須上 KED"
+        ],
+        answer: 0,
+        explanation: "KED 僅適用於「生命徵象穩定、現場安全」的坐姿疑似脊椎損傷脫困；若現場危險或病人危急（如 OHCA），應立即採緊急快速脫困法，絕不可花時間上 KED。",
+        reference: "Ch05 緊急救護技術"
+      },
+      {
+        id: 76, chapter: "Ch05",
+        question: "關於現代創傷救護對「長背板（Long Spine Board）」的使用觀念，下列敘述何者最符合 114 年版教科書精神？",
+        options: [
+          "長背板主要作為「搬運與脫困工具」，非必要不應讓傷患長時間躺於硬質長背板上，以免造成壓瘡、疼痛與呼吸受限",
+          "只要發生車禍，不管有沒有受傷都必須全程五花大綁在長背板上",
+          "長背板可以直接取代頸圈使用",
+          "上長背板時只需綁住雙腳即可，軀幹不需固定"
+        ],
+        answer: 0,
+        explanation: "新版創傷脊椎限制原則（SMR）強調長背板為搬運工具，到擔架床後若情況允許應評估移至軟墊擔架床或抽氣式擔架，減少長時間硬板造成之併發症。",
+        reference: "Ch05 緊急救護技術"
+      },
+
+      // ==================== Ch06 病人評估 (15題: id 77-91) ====================
+      {
+        id: 77, chapter: "Ch06",
+        question: "救護人員抵達任何救護現場，在接觸傷病患之前，最首要執行的評估步驟為何？",
+        options: [
+          "量測病人血壓",
+          "現場環境安全評估與個人防護（PPE）",
+          "詢問病人過去病史（SAMPLE）",
+          "執行頭到腳全身檢視"
+        ],
+        answer: 1,
+        explanation: "病人評估五大步驟依序為：現場評估（環境安全、PPE、傷患人數、受傷機轉）→ 初步評估 → 病史詢問 → 二次評估 → 再評估。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 78, chapter: "Ch06",
+        question: "依據《緊急醫療救護法施行細則》，「大量傷病患」與「多重傷病患」的區別在於：單一事故傷病患人數達幾人以上（或預判達該人數以上）即稱大量傷病患？",
+        options: ["5 人以上", "10 人以上", "15 人以上", "20 人以上"],
+        answer: 2,
+        explanation: "單一事故傷病患達 15 人以上（或預判達 15 人以上）為「大量傷病患」；未達 15 人但超過單一救護車負荷（如 2–14 人）通常稱為多重傷病患。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 79, chapter: "Ch06",
+        question: "新版病人初步評估流程為「XABCDE」，其中置於最前方的「X」代表什麼？",
+        options: [
+          "X 光攝影檢查",
+          "致命性嚴重外出血控制（eXsanguinating hemorrhage）",
+          "排除過敏原（eXclude allergy）",
+          "外部降溫（eXternal cooling）"
+        ],
+        answer: 1,
+        explanation: "XABCDE 將致命性大出血（X）置於最優先，因為動脈大出血可在數分鐘內致死，須先止血再依序評估 A（呼吸道）、B（呼吸）、C（循環）、D（失能）、E（暴露與保暖）。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 80, chapter: "Ch06",
+        question: "使用「AVPU」快速評估意識時，若病人平時閉眼、你大聲叫喚他的名字時他會睜眼看你，其意識等級應記錄為？",
+        options: ["A（Alert）", "V（Voice）", "P（Pain）", "U（Unresponsive）"],
+        answer: 1,
+        explanation: "AVPU：A 為完全清醒、V 為對聲音刺激有反應、P 為僅對痛刺激有反應、U 為完全無反應。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 81, chapter: "Ch06",
+        question: "【GCS 計算題】一名機車騎士車禍倒地，你呼喚他名字時他會睜開眼睛；問他發生什麼事他回答混亂（答非所問但句子完整）；請他舉起右手他能聽從指令完成。其 GCS 總分為幾分？",
+        options: ["11 分（E2V3M6）", "13 分（E3V4M6）", "14 分（E4V4M6）", "12 分（E3V3M6）"],
+        answer: 1,
+        explanation: "GCS 評分：呼喚睜眼 = E3；對話混亂 = V4；遵從指令動作 = M6。總分 3 + 4 + 6 = 13 分。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 82, chapter: "Ch06",
+        question: "【GCS 計算題】一名高處墜落傷患，對痛刺激無睜眼反應、僅發出無法辨識的呻吟聲、給予痛刺激時四肢呈現異常去皮質屈曲姿勢。其 GCS 總分為幾分？",
+        options: ["6 分（E1V2M3）", "5 分（E1V2M2）", "7 分（E1V2M4）", "8 分（E2V2M4）"],
+        answer: 0,
+        explanation: "無睜眼 = E1；僅發出呻吟聲（無法理解之聲音）= V2；對痛異常屈曲（去皮質姿勢）= M3。總分 1 + 2 + 3 = 6 分（屬重度昏迷，≤ 8 分須高度警戒呼吸道）。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 83, chapter: "Ch06",
+        question: "【GCS 計算題】一名頭部外傷病人，對痛刺激會睜眼、胡言亂語（單字不成句）、對痛刺激會伸手推開施救者的手（對痛定位）。其 GCS 總分為幾分？",
+        options: ["9 分（E2V2M5）", "10 分（E2V3M5）", "11 分（E3V3M5）", "8 分（E2V2M4）"],
+        answer: 1,
+        explanation: "對痛睜眼 = E2；胡言亂語（不適當字詞）= V3；對痛定位 = M5。總分 2 + 3 + 5 = 10 分。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 84, chapter: "Ch06",
+        question: "檢查病人瞳孔時，若結果正常通常記錄為「PEARL」，下列關於正常瞳孔表現之敘述何者正確？",
+        options: [
+          "兩側瞳孔等大、呈圓形，且對光線照射有迅速收縮反應",
+          "兩側瞳孔一大一小且對光無反應",
+          "瞳孔呈現針尖狀且固定不動",
+          "瞳孔對光照射會急劇放大"
+        ],
+        answer: 0,
+        explanation: "PEARL（Pupils Equal And Reactive to Light）：瞳孔等大、圓形且對光有正常收縮反應；若出現單側瞳孔放大且對光無反應，高度懷疑顱內壓升高或腦疝脫。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 85, chapter: "Ch06",
+        question: "評估病人胸痛或腹痛等主訴時，口訣「OPQRST」中的「O」與「P」分別代表什麼？",
+        options: [
+          "O：氧氣濃度（Oxygen）；P：脈搏（Pulse）",
+          "O：發作時間與情境（Onset）；P：誘發或緩解因素（Provocation / Palliation）",
+          "O：開放傷口（Open wound）；P：疼痛位置（Position）",
+          "O：年齡（Old）；P：過去病史（Past history）"
+        ],
+        answer: 1,
+        explanation: "OPQRST：O（發作情境）、P（誘發/緩解因素）、Q（疼痛性質）、R（部位與輻射痛）、S（嚴重度 0–10 分）、T（持續時間）。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 86, chapter: "Ch06",
+        question: "在病史詢問口訣「SAMPLE」中，字母「M」與「L」分別代表什麼？",
+        options: [
+          "M：用藥史（Medications）；L：最後一次進食時間（Last oral intake）",
+          "M：受傷機轉（Mechanism）；L：肺音（Lung sounds）",
+          "M：心智狀態（Mental status）；L：疼痛位置（Location）",
+          "M：血壓（MAP）；L：嘴唇顏色（Lips）"
+        ],
+        answer: 0,
+        explanation: "SAMPLE：S（症狀）、A（過敏史）、M（用藥史）、P（過去病史）、L（最後進食時間）、E（事件經過）。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 87, chapter: "Ch06",
+        question: "在二次評估（Secondary Assessment）中，針對嚴重創傷或意識不清病人執行「頭到腳快速全身檢視」時，下列何者為主要檢查重點？",
+        options: [
+          "僅檢查病人主訴疼痛的部位即可",
+          "依序由頭、頸、胸、腹、骨盆、四肢至背部，檢查有無變形、開放性傷口、壓痛、腫脹（DCAP-BTLS）",
+          "先幫病人量身高與體重",
+          "只在到達醫院急診室後才需要檢查"
+        ],
+        answer: 1,
+        explanation: "高能量創傷或意識不清病人可能有多處隱藏性傷害，須執行頭到腳系統性身體檢視，避免遺漏致命內傷。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 88, chapter: "Ch06",
+        question: "送醫途中執行「再評估（Reassessment）」時，危急病人與非危急病人的建議生命徵象重測間隔分別為何？",
+        options: [
+          "危急病人每 5 分鐘一次；非危急病人每 15 分鐘一次",
+          "危急病人每 15 分鐘一次；非危急病人每 30 分鐘一次",
+          "危急病人每 1 分鐘一次；非危急病人每 10 分鐘一次",
+          "只要在現場量過一次，送醫途中不需再量"
+        ],
+        answer: 0,
+        explanation: "標準再評估頻率：危急／不穩定病人每 5 分鐘一次；非危急／穩定病人每 15 分鐘一次（且任何重大處置後亦應重測）。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 89, chapter: "Ch06",
+        question: "使用指夾式血氧飽和度監測儀（Pulse Oximeter, SpO2）時，下列哪一項因素「可能導致讀數不準確或出現假性正常」？",
+        options: [
+          "一氧化碳中毒（儀器無法區分碳氧血紅素與氧合血紅素，可能顯示假性高值）",
+          "末梢循環不良（休克、低體溫）",
+          "深色指甲油、手指劇烈晃動或強光干擾",
+          "以上皆是"
+        ],
+        answer: 3,
+        explanation: "血氧機易受低灌流、低體溫、深色指甲油、震動及一氧化碳中毒（假性正常）干擾，判讀時務必結合病人臨床症狀。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 90, chapter: "Ch06",
+        question: "評估病患末梢循環時，壓迫指甲床放開後觀察顏色恢復時間，稱為「微血管充填時間（CRT）」。正常成人微血管充填時間應為？",
+        options: ["小於 2 秒", "3–5 秒", "5–8 秒", "超過 10 秒"],
+        answer: 0,
+        explanation: "正常微血管充填時間應小於 2 秒；若大於 2 秒，代表末梢灌流不良（可能為休克或低體溫）。",
+        reference: "Ch06 病人評估"
+      },
+      {
+        id: 91, chapter: "Ch06",
+        question: "在初步評估「E（Exposure / Environment）」剪除傷患衣物檢查傷口後，救護人員最不可忽略的動作為何？",
+        options: [
+          "讓傷患保持裸露吹冷氣",
+          "兼顧隱私保護並立即覆蓋毛毯保暖，預防失溫惡化休克",
+          "將剪下的衣物立即丟棄現場",
+          "用酒精擦拭傷患全身"
+        ],
+        answer: 1,
+        explanation: "失溫會嚴重影響凝血功能並加重酸中毒（創傷死亡三角），暴露檢查後務必立即保暖並維護隱私。",
+        reference: "Ch06 病人評估"
+      },
+
+      // ==================== Ch07 常見非外傷評估與處置 (16題: id 92-107) ====================
+      {
+        id: 92, chapter: "Ch07",
+        question: "EMT-1 協助疑似急性冠心症（胸痛）病人服用其自備的「硝化甘油（NTG）舌下錠」前，必須確認哪些條件？",
+        options: [
+          "為病人本人處方且未過期、收縮壓 ≧ 90–100 mmHg、近期（24–48小時內）未服用壯陽藥（PDE-5 抑制劑）",
+          "只要病人說胸痛，不需量血壓即可直接給藥",
+          "請病人配一大杯冰水直接吞下",
+          "最多可連續給予 10 顆，每 1 分鐘 1 顆"
+        ],
+        answer: 0,
+        explanation: "協助使用 NTG 須確認：本人有效處方、無低血壓（收縮壓 ≧ 90–100 mmHg）、24–48 小時未服壯陽藥（如威而鋼、犀利士），採坐姿舌下含服，每 5 分鐘可重覆 1 劑，最多 3 劑（含病人自服）。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 93, chapter: "Ch07",
+        question: "協助胸痛病人含服一劑硝化甘油（NTG）後，應在幾分鐘後重新評估血壓與胸痛程度，若症狀未緩解且血壓允許才可考慮下一劑？",
+        options: ["1 分鐘", "5 分鐘", "15 分鐘", "30 分鐘"],
+        answer: 1,
+        explanation: "NTG 給藥間隔為 5 分鐘，每次給藥前皆須重測血壓，總劑量（含病人到場前自服）最多不超過 3 劑。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 94, chapter: "Ch07",
+        question: "使用「辛辛那提到院前腦中風指標（CPSS）」評估疑似中風病人時，包含哪三項檢查？",
+        options: [
+          "臉部下垂（微笑）、手臂下垂（閉眼平舉10秒）、說話異常（複誦句子）",
+          "瞳孔大小、血壓高低、體溫測量",
+          "膝跳反射、聽力測驗、視力測驗",
+          "呼吸速率、血氧濃度、微血管充填時間"
+        ],
+        answer: 0,
+        explanation: "辛辛那提中風指標（CPSS）三項檢查中只要「任一項異常」，即高度懷疑腦中風（約 72% 機率），須儘速送往具腦中風處置能力之醫院。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 95, chapter: "Ch07",
+        question: "面對疑似急性腦中風病人，救護人員在現場詢問病史時，最關鍵的時間資訊為何？",
+        options: [
+          "病人昨天晚餐吃什麼",
+          "病人「最後正常時間（Last Known Well, LKW）」",
+          "病人上次健康檢查的日期",
+          "病人平常幾點起床"
+        ],
+        answer: 1,
+        explanation: "「最後正常時間（LKW）」直接決定醫院能否在黃金時間內施行靜脈血栓溶解劑（rt-PA，通常 4.5 小時內）或動脈取栓術（EVT）。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 96, chapter: "Ch07",
+        question: "一名糖尿病病史的 60 歲女性出現冒冷汗、手抖、頭暈但「意識清醒且能正常吞嚥」，懷疑低血糖，EMT-1 應如何處置？",
+        options: [
+          "給予口服葡萄糖凝膠或含糖飲料（如糖水、果汁），並持續觀察送醫",
+          "協助注射病人自備的胰島素",
+          "禁止進食任何食物，僅給予氧氣",
+          "請病人劇烈運動以提升血糖"
+        ],
+        answer: 0,
+        explanation: "低血糖病人若「意識清醒且具吞嚥能力」，可給予口服葡萄糖或含糖飲料；切忌注射胰島素（會使血糖更低致命）。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 97, chapter: "Ch07",
+        question: "若上述疑似低血糖病人已經「意識不清、無法安全吞嚥」，EMT-1 應如何處置？",
+        options: [
+          "將含糖飲料用湯匙慢慢灌入嘴裡",
+          "嚴禁由口餵食任何液體或食物（以防嗆咳窒息），維持呼吸道暢通、必要時採復甦姿勢並儘速送醫",
+          "將方糖塞入病人咽喉深處",
+          "幫病人建立靜脈管路注射 50% 葡萄糖"
+        ],
+        answer: 1,
+        explanation: "意識不清者嚴禁口服任何物質，且 EMT-1 不可執行靜脈注射，應專注於維持呼吸道、給氧與儘速送醫（或請求 EMT-2/P 支援）。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 98, chapter: "Ch07",
+        question: "當病人正在發生全身抽搐（癲癇發作）時，下列現場處置何者最正確？",
+        options: [
+          "立即將毛巾或手指塞入病人口中防止咬舌",
+          "用力壓制病人四肢使其停止抽動",
+          "移開周遭危險物、保護頭部避免撞擊、記錄發作時間，絕不塞物入口，待發作停止後評估呼吸道並採復甦姿勢",
+          "立即在抽搐中執行胸部按壓"
+        ],
+        answer: 2,
+        explanation: "癲癇發作時不可塞異物入口（易造成斷牙、口腔流血或異物梗塞）也不可強壓肢體（易致骨折），應保護頭部與計時，發作後採復甦姿勢並給氧。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 99, chapter: "Ch07",
+        question: "一名對花生嚴重過敏的病人誤食後出現全身蕁麻疹、嘴唇腫脹、呼吸喘鳴及頭暈低血壓（過敏性休克），欲協助其使用自備的「腎上腺素自動注射筆（EpiPen）」，正確的注射部位為何？",
+        options: ["大腿前外側肌肉（可隔著一般衣物注射）", "上臂靜脈內", "腹部皮下脂肪", "臀部正中央"],
+        answer: 0,
+        explanation: "EpiPen 標準注射部位為「大腿前外側」肌肉層，垂直壓入維持約 3–10 秒（依廠牌指示），緊急時可隔著一般長褲直接注射。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 100, chapter: "Ch07",
+        question: "協助急性氣喘發作的病人時，下列哪一項處置最恰當？",
+        options: [
+          "讓病人採舒適坐姿（端坐呼吸）、給予氧氣、安撫情緒，並可協助使用病人自備之短效支氣管擴張劑（MDI）",
+          "強制讓病人平躺並抬高雙腳",
+          "請病人套上塑膠袋反覆呼吸",
+          "給予冰水鎮靜喉嚨"
+        ],
+        answer: 0,
+        explanation: "氣喘病人採坐姿最利於呼吸，應給予氧氣並協助使用自備短效支氣管擴張劑吸入器。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 101, chapter: "Ch07",
+        question: "對於慢性阻塞性肺病（COPD）急性惡化且意識清醒的病人，在給予氧氣治療時，建議將血氧飽和度（SpO2）維持在何種目標範圍？",
+        options: ["100% 越高越好", "88%–92%", "70%–75%", "完全不可給予氧氣"],
+        answer: 1,
+        explanation: "COPD 病人長期習慣較高二氧化碳濃度，過度高濃度給氧可能抑制呼吸驅力，故穩定給氧目標通常設定在 SpO2 88%–92%（但若極度缺氧危及生命仍應優先給足氧氣）。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 102, chapter: "Ch07",
+        question: "一名有心臟衰竭病史的長者半夜突然嚴重呼吸困難、無法平躺（端坐呼吸）、咳出粉紅色泡沫痰，此為典型「急性肺水腫」表現。運送時最適合的姿勢為何？",
+        options: ["高半坐臥姿（或端坐姿，雙腳自然下垂）並給予高濃度氧氣", "頭低腳高仰臥姿（垂頭仰臥姿）", "完全平躺", "俯臥姿勢"],
+        answer: 0,
+        explanation: "急性肺水腫病人平躺會增加靜脈回流而惡化肺積水，應採高半坐臥姿或端坐姿（雙腳下垂減少回流）並給予高濃度氧氣。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 103, chapter: "Ch07",
+        question: "在評估「意識改變（Altered Mental Status）」可能原因的記憶口訣「AEIOU-TIPS」中，字母「I」與「S」分別可代表什麼？",
+        options: [
+          "I：胰島素／低血糖（Insulin）或感染（Infection）；S：中風（Stroke）或癲癇（Seizure）或休克（Shock）",
+          "I：冰敷（Ice）；S：靜坐（Sit）",
+          "I：內出血（Internal）；S：皮膚（Skin）",
+          "I：吸入（Inhale）；S：抽吸（Suction）"
+        ],
+        answer: 0,
+        explanation: "AEIOU-TIPS 為意識改變常見鑑別口訣：A(酒精/酸中毒)、E(癲癇/電解質)、I(胰島素低血糖/感染)、O(藥物過量/缺氧)、U(尿毒症)、T(創傷/體溫)、I(感染)、P(精神/中毒)、S(中風/休克/癲癇)。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 104, chapter: "Ch07",
+        question: "冬天浴室熱水器通風不良導致一家人頭暈、噁心、嗜睡，懷疑「一氧化碳（CO）中毒」。除了確保自身安全與移至通風處外，最關鍵的給氧處置為何？",
+        options: [
+          "若血氧機顯示 SpO2 99%，就不必給氧",
+          "不論血氧機數值為何，一律給予高濃度氧氣（非再吸入型面罩 NRM 10–15 L/min）並儘速送醫",
+          "僅需鼻導管 2 L/min 即可",
+          "請病人多喝牛奶解毒"
+        ],
+        answer: 1,
+        explanation: "一氧化碳與血紅素親和力極高，血氧機易顯示假性正常，因此疑似 CO 中毒一律給予最高濃度氧氣（NRM 10–15 L/min）以加速 CO 排出。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 105, chapter: "Ch07",
+        question: "面對口服強酸或強鹼等「腐蝕性物質」中毒的病人，下列哪一項處置「絕對禁止」？",
+        options: [
+          "確認現場安全並帶走毒物容器或包裝供醫院辨識",
+          "催吐（以免腐蝕性液體二度灼傷食道與咽喉，並造成吸入性肺炎）",
+          "維持呼吸道暢通與監測生命徵象",
+          "儘速送醫"
+        ],
+        answer: 1,
+        explanation: "強酸、強鹼、石油製品中毒或意識不清者嚴禁催吐，避免消化道二次灼傷與呼吸道嗆入。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 106, chapter: "Ch07",
+        question: "一名年輕學生在朝會久站後突然臉色蒼白、冒冷汗、短暫失去意識倒地（昏厥 Syncope），數秒後自行恢復清醒，無外傷且生命徵象穩定。現場處置何者最適當？",
+        options: [
+          "立即強行拉起來站立走路",
+          "讓病人平躺休息、鬆開緊身衣物、評估生命徵象與排除其他病因（如低血糖或心律不整）",
+          "立即施予電擊",
+          "用力搖晃病人頭部"
+        ],
+        answer: 1,
+        explanation: "單純血管迷走神經性昏厥平躺後腦部血流恢復即可清醒，但仍須完整評估生命徵象、排除心因性或低血糖等潛在病因並建議就醫檢查。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+      {
+        id: 107, chapter: "Ch07",
+        question: "對於疑似「過度換氣症候群（Hyperventilation Syndrome）」情緒激動、手腳發麻的病人，現代救護最建議的處置方式為何？",
+        options: [
+          "強制以塑膠袋緊緊套住病人口鼻呼吸",
+          "先排除氣喘、氣胸、心肌梗塞等致命病因，再以溫和語氣安撫引導病人放慢呼吸節奏（如腹式呼吸）",
+          "大聲斥責病人不要裝病",
+          "不需量測血氧直接請病人回家"
+        ],
+        answer: 1,
+        explanation: "切忌隨意使用紙袋／塑膠袋呼吸（若實為肺栓塞、氣喘或心肌梗塞將導致致命缺氧），應先排除器質性疾病，再以溝通安撫引導放慢呼吸。",
+        reference: "Ch07 常見非外傷評估與處置"
+      },
+
+      // ==================== Ch08 常見外傷評估與處置 (16題: id 108-123) ====================
+      {
+        id: 108, chapter: "Ch08",
+        question: "下列哪一項事故情境符合「高能量受傷機轉（危急外傷指標）」，即使傷患目前意識清醒也應高度警覺內出血與脊椎損傷？",
+        options: [
+          "成人由超過 6 公尺（約兩層樓）高處墜落、被拋出車外，或同車乘客死亡",
+          "在平坦人行道走路絆倒擦傷膝蓋",
+          "騎腳踏車時速 5 公里輕微擦撞牆壁",
+          "搬運紙箱時輕微扭傷手腕"
+        ],
+        answer: 0,
+        explanation: "高能量受傷機轉包含：成人墜落 > 6 公尺（兒童 > 3 公尺）、拋出車外、同車人員死亡、車體嚴重變形侵入座艙、行人遭高速撞擊等。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 109, chapter: "Ch08",
+        question: "頭部外傷病人若出現「庫欣氏三徵象（Cushing's Triad）」，代表顱內壓急劇升高（可能發生腦疝脫）。這三項徵象為何？",
+        options: [
+          "血壓下降、心跳加快、呼吸急促",
+          "血壓升高（脈壓變寬）、心跳變慢、呼吸型態不規則",
+          "發燒、抽搐、全身起疹子",
+          "皮膚濕冷、瞳孔縮小、血壓正常"
+        ],
+        answer: 1,
+        explanation: "庫欣氏三徵象（血壓高、心跳慢、呼吸不規則）是嚴重顱內壓升高的晚期危急徵象，須立即維持呼吸道、給氧並火速送往具神經外科能力之醫院。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 110, chapter: "Ch08",
+        question: "頭部外傷病人若出現「雙眼周圍瘀青（熊貓眼）」、「耳後乳突處瘀青（Battle's sign）」或耳鼻流出清澈液體（腦脊髓液 CSF），代表最可能發生何種傷害？",
+        options: ["單純頭皮擦傷", "顱底骨折", "下頷骨脫臼", "鼻竇炎"],
+        answer: 1,
+        explanation: "熊貓眼、耳後瘀青（Battle's sign）與耳鼻漏腦脊髓液為顱底骨折典型徵象，此時「絕對禁止」置入鼻咽呼吸道（NPA）或堵塞耳鼻止漏。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 111, chapter: "Ch08",
+        question: "針對胸部穿透傷且呼吸時伴隨空氣進出嘶嘶聲的「開放性氣胸（吸吮性胸傷口）」，EMT-1 應如何包紮？",
+        options: [
+          "以不透氣敷料（如凡士林紗布或塑膠片）覆蓋，採「三邊封閉」黏貼（或使用專用單向閥胸封貼片）",
+          "以無菌棉球用力塞滿胸腔傷口內部",
+          "四邊完全密封黏死且不再觀察",
+          "不需覆蓋，讓傷口透氣"
+        ],
+        answer: 0,
+        explanation: "開放性氣胸採不透氣敷料「三邊封閉」法形成單向閥（吸氣密封、呼氣排氣），或貼專用胸封貼片，並密切注意是否進展為張力性氣胸。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 112, chapter: "Ch08",
+        question: "下列哪一組臨床表現最符合致命性的「張力性氣胸（Tension Pneumothorax）」？",
+        options: [
+          "嚴重呼吸困難、患側呼吸音減弱或消失、頸靜脈怒張、休克低血壓、晚期可能出現氣管偏移至健側",
+          "輕微咳嗽、血壓升高、雙側呼吸音完全正常",
+          "僅有胸口表淺瘀青、SpO2 99%",
+          "皮膚溫暖乾燥、心跳減慢"
+        ],
+        answer: 0,
+        explanation: "張力性氣胸因胸膜腔壓力持續上升壓迫肺臟與縱膈腔大血管，導致嚴重缺氧與阻塞性休克（頸靜脈怒張、低血壓、患側呼吸音消失），EMT-1 應給予高濃度氧氣並火速送醫（若貼有封閉敷料惡化時可暫時掀開一角減壓）。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 113, chapter: "Ch08",
+        question: "當傷患胸部遭受鈍擊，造成相鄰 2 根以上肋骨各有 2 處以上骨折，呼吸時傷處胸壁呈現「吸氣內陷、呼氣外凸」的反常運動，此現象稱為什麼？",
+        options: ["開放性氣胸", "連枷胸（Flail Chest）之奇異呼吸（Paradoxical Movement）", "心包膜填塞", "橫膈膜破裂"],
+        answer: 1,
+        explanation: "連枷胸會出現奇異呼吸並常合併嚴重肺挫傷與缺氧，處置重點為給予高濃度氧氣、必要時以 BVM 輔助正壓通氣及儘速送醫。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 114, chapter: "Ch08",
+        question: "腹部開放性外傷導致「腸道臟器外露」時，現場最正確的處置方式為何？",
+        options: [
+          "戴手套輕輕將腸道推回腹腔內再包紮",
+          "以無菌生理食鹽水浸濕之無菌大紗布覆蓋保濕，外層再覆蓋敷料保暖，切勿將臟器推回",
+          "使用乾紗布緊密加壓綑綁",
+          "直接以優碘淋洗腸道消毒"
+        ],
+        answer: 1,
+        explanation: "臟器外露嚴禁推回腹腔，應以無菌生理食鹽水濕紗布保濕覆蓋、外層保暖，並可讓傷患平躺微屈雙膝減少腹部張力。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 115, chapter: "Ch08",
+        question: "一名工人在工地不慎被鋼筋貫穿右上臂，鋼筋仍留在手臂上。EMT-1 到場後應如何處置該穿刺異物？",
+        options: [
+          "立即用力將鋼筋拔出再直接加壓止血",
+          "切勿拔除異物，應以大量紗布塊於異物周圍墊高固定（就地固定），控制出血並儘速送醫",
+          "請工人自己慢慢把鋼筋抽出來",
+          "直接把鋼筋折彎貼在手臂上"
+        ],
+        answer: 1,
+        explanation: "穿刺異物可能正壓迫著破裂的大血管，貿然拔除會引發致命大出血，應「就地固定」絕不拔除（唯一例外為穿刺臉頰且嚴重阻礙呼吸道暢通或妨礙 CPR 時）。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 116, chapter: "Ch08",
+        question: "【燒燙傷九法則計算題】一名成人雙下肢前側與後側（整條左下肢＋整條右下肢）加上整個前胸腹遭受二度燒燙傷，其燒傷面積（BSA）約佔全身多少？",
+        options: ["36%", "45%", "54%", "27%"],
+        answer: 2,
+        explanation: "成人九法則：頭頸 9%、單上肢 9%、前軀幹（胸腹）18%、後軀幹 18%、單下肢 18%、會陰 1%。雙下肢（18%×2=36%）+ 前胸腹（18%）= 54%。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 117, chapter: "Ch08",
+        question: "【燒燙傷九法則計算題】一名成人整個頭頸部加上整條右上肢發生燒燙傷，其燒傷面積約佔體表面積多少？",
+        options: ["9%", "18%", "27%", "36%"],
+        answer: 1,
+        explanation: "頭頸部（9%）+ 整條右上肢（9%）= 18%。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 118, chapter: "Ch08",
+        question: "關於一至三度燒燙傷的皮膚特徵辨識，下列敘述何者正確？",
+        options: [
+          "一度燒傷：僅傷及表皮，紅腫疼痛、無水泡；二度燒傷：傷及真皮，起水泡、劇痛；三度燒傷：傷及全層皮膚，焦黑或蒼白革質狀、神經破壞反而不痛",
+          "一度燒傷會起大量水泡且完全不痛",
+          "三度燒傷只有輕微發紅，三天內會自行癒合",
+          "二度燒傷的水泡應在現場全部刺破擠乾"
+        ],
+        answer: 0,
+        explanation: "一度紅痛無水泡、二度起水泡劇痛（不可刺破水泡）、三度全層破壞呈焦黑/臘白革質狀且痛覺遲鈍。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 119, chapter: "Ch08",
+        question: "若傷患遭強酸或強鹼等「化學物質」潑濺皮膚造成化學燒傷，現場最正確的處置為何？",
+        options: [
+          "立即找另一種強鹼或強酸來酸鹼中和",
+          "若為乾粉狀化學物先輕輕刷除，再以大量流動清水持續沖洗至少 20 分鐘以上，並移除受污染衣物",
+          "塗抹大量沙拉油或牙膏覆蓋",
+          "沖水 10 秒鐘就夠了"
+        ],
+        answer: 1,
+        explanation: "化學燒傷嚴禁酸鹼中和（會產生大量中和熱造成更嚴重灼傷）；乾粉先刷除再以大量流動清水持續沖洗（至少 20 分鐘），並注意自身 PPE 防護。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 120, chapter: "Ch08",
+        question: "處理「電擊傷（Electrical Burn）」傷患時，除了現場斷電安全外，評估上最應特別注意下列何者？",
+        options: [
+          "電流可能在體內造成深層肌肉與器官灼傷，應尋找電流的「入口與出口」傷口，並高度防範致命性心律不整",
+          "只要皮膚表面傷口很小，就代表體內完全沒事",
+          "電擊傷不會引起心跳停止",
+          "不需送醫，擦燙傷藥膏即可"
+        ],
+        answer: 0,
+        explanation: "電擊傷表面傷口往往只是冰山一角，電流流經體內易造成深部組織壞死、橫紋肌溶解與心室顫動（VF），須尋找進出口並持續監測心肺功能。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 121, chapter: "Ch08",
+        question: "工地意外導致傷患右手食指完全截斷，請問「斷肢（斷指）」最正確的現場保存方式為何？",
+        options: [
+          "直接將斷指丟進裝滿冰塊的袋子裡冷凍",
+          "先以無菌生理食鹽水濕紗布包覆斷指 → 裝入乾燥密封塑膠袋 → 再將密封袋置於「冰水混合物」中低溫保存（避免直接接觸冰塊）",
+          "將斷指浸泡在 75% 酒精瓶中消毒",
+          "將斷指泡在溫開水中保溫"
+        ],
+        answer: 1,
+        explanation: "斷肢保存黃金三步驟：微濕無菌紗布包覆 → 放入防水密封袋 → 置於冰水混合物中（約 4℃），切忌直接接觸冰塊或泡水以免組織凍傷壞死。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 122, chapter: "Ch08",
+        question: "為四肢疑似骨折傷患施行副木固定時，下列操作原則何者正確？",
+        options: [
+          "固定骨折處的上下兩個關節，且在固定「前」與固定「後」皆須檢查傷肢遠端的脈搏、運動與感覺（PMS）",
+          "若為開放性骨折斷骨外露，應先將斷骨推回皮膚內再固定",
+          "固定完畢後不需再檢查遠端脈搏",
+          "只需固定骨折點正上方 5 公分即可"
+        ],
+        answer: 0,
+        explanation: "骨折固定原則：固定上下兩關節、開放性骨折不可推回斷骨（覆蓋無菌敷料即可），且固定前後務必評估遠端 PMS（脈搏、運動、感覺）。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+      {
+        id: 123, chapter: "Ch08",
+        question: "關於外傷性低血容積「休克（Shock）」的早期代償徵象，下列何者正確？",
+        options: [
+          "心跳加快、呼吸急促、皮膚濕冷蒼白、焦躁不安、微血管充填時間 > 2 秒（血壓此時可能仍正常）",
+          "收縮壓驟降是休克最早出現的唯一徵象",
+          "心跳變慢、皮膚溫熱潮紅",
+          "體溫升高至 40℃"
+        ],
+        answer: 0,
+        explanation: "早期代償性休克靠心跳加快與血管收縮維持血壓，故血壓可能尚未下降；一旦收縮壓掉到 < 90 mmHg，通常已進入晚期失代償休克。",
+        reference: "Ch08 常見外傷評估與處置"
+      },
+
+      // ==================== Ch09-10 小兒、孕婦與長者救護 (13題: id 124-136) ====================
+      {
+        id: 124, chapter: "Ch09-10",
+        question: "接近嬰幼兒與兒童傷病患時，在不接觸病童的情況下，利用「小兒評估三角（PAT）」於數秒內形成第一印象，其三個面向為何？",
+        options: [
+          "外觀（Appearance）、呼吸功（Work of Breathing）、皮膚循環（Circulation to Skin）",
+          "血壓、血糖、體溫",
+          "身高、體重、頭圍",
+          "過敏史、用藥史、進食時間"
+        ],
+        answer: 0,
+        explanation: "小兒評估三角（PAT）包含外觀（肌張力、互動、眼神、哭聲）、呼吸功（異常呼吸音、鼻翼煽動、胸骨凹陷）與皮膚循環（蒼白、發紺、大理石斑）。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 125, chapter: "Ch09-10",
+        question: "關於嬰幼兒與成人在解剖生理上的差異，下列敘述何者正確？",
+        options: [
+          "嬰幼兒頭部比例較大（平躺時頸部易自然前屈阻塞呼吸道，可在肩背下墊毛巾維持中立位）、舌頭相對較大、小嬰兒以鼻呼吸為主",
+          "嬰幼兒氣管比成人寬大且不易阻塞",
+          "嬰幼兒血壓下降通常發生在休克最早期",
+          "嬰幼兒體溫調節能力比成人更強，不易失溫"
+        ],
+        answer: 0,
+        explanation: "嬰幼兒枕骨大、舌頭相對大、呼吸道窄、小嬰兒為強制鼻呼吸者，且體表面積比例大極易失溫；小兒代償能力強，一旦低血壓即代表已瀕臨心跳停止。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 126, chapter: "Ch09-10",
+        question: "一名 2 歲幼童因高燒 39.5℃ 突然全身抽搐 1 分鐘（熱痙攣），救護員到場時抽搐已停止、病童嗜睡但呼吸順暢。下列處置何者正確？",
+        options: [
+          "立即以酒精擦拭全身快速退燒",
+          "維持呼吸道暢通、給予適當氧氣、解開過厚衣物散熱（切勿酒精擦澡或冰水浸泡）並送醫評估",
+          "將湯匙塞入幼童口中預防再次發作",
+          "給幼童喝大量冰水"
+        ],
+        answer: 1,
+        explanation: "熱痙攣處置同一般癲癇保護原則，發作後維持呼吸道、適度減少衣物散熱並送醫，禁止酒精擦澡（易經皮吸收中毒與血管收縮反致散熱不良）或冰水浴。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 127, chapter: "Ch09-10",
+        question: "評估嬰幼兒是否出現「嚴重脫水」徵象時，下列哪一項觀察指標最具有參考價值？",
+        options: [
+          "前囟門凹陷、哭泣無眼淚、口腔黏膜乾燥、尿布數小時全乾、微血管充填時間延長",
+          "頭髮顏色變淺",
+          "食慾大增",
+          "指甲變長"
+        ],
+        answer: 0,
+        explanation: "嬰幼兒脫水典型徵象：前囟門凹陷、眼窩凹陷、無淚、嘴唇乾燥、尿量劇減（尿布乾）與皮膚彈性變差。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 128, chapter: "Ch09-10",
+        question: "懷孕後期（懷孕 20 週以上）孕婦平躺時，容易因膨大的子宮壓迫腹部「下腔靜脈」而發生「仰臥低血壓症候群」。運送時應採何種姿勢預防？",
+        options: [
+          "左側臥；若須固定於長背板，則將背板右側墊高使其向左傾斜 15–30 度（或手動將子宮輕推向左側）",
+          "右側臥",
+          "頭低腳高俯臥",
+          "完全平躺不需調整"
+        ],
+        answer: 0,
+        explanation: "下腔靜脈位於脊柱右側，故讓孕婦「左側臥」或將長背板向左傾斜 15–30 度（或手動左推子宮）可解除壓迫、恢復靜脈回流。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 129, chapter: "Ch09-10",
+        question: "評估即將臨盆的孕婦時，若發現下列哪一項徵象，代表「即將分娩」，應立即於現場準備接生，切勿勉強搬運上車？",
+        options: [
+          "陣痛間隔每 20 分鐘一次",
+          "胎頭已於陰道口出現（冠狀出現 Crowning），且產婦有強烈想用力解便感",
+          "剛開始覺得腰痠背痛",
+          "懷孕剛滿 30 週但無規律宮縮"
+        ],
+        answer: 1,
+        explanation: "胎頭冠狀出現（Crowning）代表胎兒即將娩出，此時移動產婦極易造成產道撕裂或胎兒摔落，應立即就地準備無菌接生。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 130, chapter: "Ch09-10",
+        question: "現場執行急產接生時，關於胎頭娩出與新生兒初步照護之處置，下列何者正確？",
+        options: [
+          "雙手用力向外拉扯胎頭以加快分娩速度",
+          "雙手輕柔托住並支撐胎頭避免急衝撕裂（絕不硬拉），娩出後立即擦乾保暖、清除口鼻分泌物並輕拍腳底或摩擦背部刺激呼吸",
+          "新生兒娩出後應先用冷水沖洗全身再包裹",
+          "若臍帶繞頸應立即拿剪刀直接剪斷"
+        ],
+        answer: 1,
+        explanation: "接生時切忌拉扯胎兒；若遇鬆弛臍帶繞頸可輕輕由胎頭滑脫（過緊才考慮夾閉剪斷）；新生兒出生後首要重點為「擦乾保暖、暢通呼吸道、刺激呼吸」。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 131, chapter: "Ch09-10",
+        question: "急產接生完成且臍帶停止搏動後，若需夾閉並剪斷臍帶，第一個臍帶夾應夾在距離新生兒腹部約幾公分處？",
+        options: [
+          "緊貼新生兒肚臍 1 公分處",
+          "距離新生兒腹部約 15–20 公分（約 6–8 吋）處，第二個夾子再往產婦端隔 5 公分，從兩夾中間剪斷",
+          "距離胎盤 2 公分處",
+          "不需使用臍帶夾，直接用剪刀剪斷即可"
+        ],
+        answer: 1,
+        explanation: "臍帶夾閉應距離新生兒腹部約 15–20 公分處夾第一夾、再往產婦側隔約 5 公分夾第二夾，於兩夾之間以無菌剪刀剪斷並確認無滲血。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 132, chapter: "Ch09-10",
+        question: "產婦於胎盤娩出後若發生嚴重「產後大出血」，救護技術員除給予氧氣與防休克處置外，可協助執行何種處置以促進子宮收縮止血？",
+        options: [
+          "將紗布大量塞入陰道內部",
+          "以手掌於產婦下腹部（肚臍下方）做環狀「子宮底按摩」，並可讓新生兒吸吮母乳促進催產素分泌",
+          "請產婦起身慢跑",
+          "熱敷下腹部"
+        ],
+        answer: 1,
+        explanation: "產後大出血最常見原因為子宮收縮不良，環狀按摩子宮底與哺餵母乳可刺激子宮收縮止血；切忌將異物或紗布塞入陰道。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 133, chapter: "Ch09-10",
+        question: "關於高齡長者（Geriatric Patients）的生理退化與臨床表現特性，下列敘述何者正確？",
+        options: [
+          "長者痛覺神經退化，發生急性心肌梗塞時可能沒有典型胸痛，僅表現為呼吸喘、頭暈、極度疲倦或意識改變（無痛性心肌梗塞）",
+          "長者發生嚴重感染時一定會發高燒至 40℃",
+          "長者體溫調節功能比年輕人更好，不易失溫或中暑",
+          "長者即使吃抗凝血劑，輕微撞到頭也不會顱內出血"
+        ],
+        answer: 0,
+        explanation: "高齡長者常有「非典型症狀」（如無痛性心肌梗塞、感染不發燒反呈意識混亂）、體溫調節差，且常服用抗凝血劑使輕微頭部撞擊亦可能引發延遲性顱內出血。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 134, chapter: "Ch09-10",
+        question: "在評估高齡長者意識狀態時，如何區分「譫妄（Delirium）」與「失智症（Dementia）」？",
+        options: [
+          "譫妄為急性發作（數小時至數天）、症狀起伏波動，常由感染、缺氧或低血糖等急性病因引起；失智症則為慢性漸進性退化（數月至數年）",
+          "譫妄是慢性不可逆的；失智症是幾小時內突然發生的",
+          "兩者完全相同，不需區分",
+          "只有年輕人才會發生譫妄"
+        ],
+        answer: 0,
+        explanation: "長者若出現「急性」意識混亂或行為改變（譫妄），務必視為急症，積極尋找背後可逆原因（缺氧、感染、中風、藥物交互作用、低血糖等）。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 135, chapter: "Ch09-10",
+        question: "面對一位在家中跌倒的高齡長者，救護人員在詢問病史時，除了評估跌倒造成的骨折或外傷外，還應特別追問什麼？",
+        options: [
+          "為何會跌倒（是否因暈厥、心律不整、中風或低血糖先發作才跌倒）以及目前服用的多重藥物（特別是抗凝血劑、降血壓藥、降血糖藥）",
+          "只需要問長者幾歲即可",
+          "只需檢查鞋子尺寸",
+          "確認長者有沒有買保險"
+        ],
+        answer: 0,
+        explanation: "長者跌倒常隱藏內科急症（如姿態性低血壓、心律不整、中風）及多重用藥（Polypharmacy）副作用，評估時須「內外兼顧」。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+      {
+        id: 136, chapter: "Ch09-10",
+        question: "在緊急救護現場，若發現兒童或長者身上有多處不同時期的新舊瘀傷、菸蒂燙傷痕跡，且家屬說詞與傷勢機轉明顯不符時，救護人員應如何處理？",
+        options: [
+          "當場嚴厲指責家屬並與其發生衝突",
+          "保持冷靜客觀、優先妥善救護傷患送醫，詳細記錄客觀觀察與說詞，並依法向醫療端及社政單位（如 113）通報疑似虐待",
+          "這是別人的家務事，完全不要過問也不要記錄",
+          "要求家屬簽切結書後離開現場"
+        ],
+        answer: 1,
+        explanation: "救護技術員為法定責任通報人員，發現疑似兒虐或老人虐待時，應以傷患安全與醫療為優先，客觀記錄並依法通報，避免當場對質激怒施虐者。",
+        reference: "Ch09-10 小兒、孕婦與長者救護"
+      },
+
+      // ==================== Ch11-13 行為急症、轉診與環境急症 (12題: id 137-148) ====================
+      {
+        id: 137, chapter: "Ch11-13",
+        question: "處理情緒激動或有自傷傷人風險的「行為急症（精神急症）」病人時，下列現場安全與溝通原則何者最正確？",
+        options: [
+          "保持安全距離、確保自己隨時位於靠近出口的逃生路線上、由「單一救護員」以平和語氣主談進行去激化溝通",
+          "所有人一起圍住病人大聲質問",
+          "為了讓病人安心，可以順口答應他「我們不會送你去醫院」來騙他上車",
+          "背對病人整理救護器材"
+        ],
+        answer: 0,
+        explanation: "行為急症黃金原則：安全距離、保留退路、絕不背對病人、單人主談（避免多人發言造成混亂）、誠實尊重且不欺騙，必要時請警方協助。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 138, chapter: "Ch11-13",
+        question: "在警方協助且符合法定要件下，對嚴重暴力自傷病人實施「保護性約束」運送時，下列哪一項安全原則最關鍵？",
+        options: [
+          "一律採「仰臥位」約束，絕對禁止「俯臥位」約束（以免發生姿勢性窒息），並全程密切監測呼吸道與四肢末梢循環",
+          "採俯臥位並由兩名救護員壓在病人背部最安全",
+          "可用細電線或手銬直接綁在擔架欄杆上",
+          "約束完成後即可不理會病人直到醫院"
+        ],
+        answer: 0,
+        explanation: "俯臥約束極易壓迫胸廓導致「姿勢性窒息」猝死；保護性約束應採仰臥（或側臥防嘔吐），使用寬軟約束帶並持續監測呼吸與末梢循環。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 139, chapter: "Ch11-13",
+        question: "救護人員將傷病患送達醫院急診室，或執行醫院間轉診交班時，常使用結構化交班口訣「ISBAR」或外傷「MIST」。其中「ISBAR」的字母依序代表什麼？",
+        options: [
+          "I（自我介紹與病人身分）、S（現況）、B（背景病史）、A（評估結果）、R（建議或已做處置）",
+          "I（冰敷）、S（固定）、B（包紮）、A（呼吸道）、R（休息）",
+          "I（年齡）、S（性別）、B（血壓）、A（過敏）、R（呼吸）",
+          "I（地點）、S（時間）、B（車號）、A（金額）、R（簽名）"
+        ],
+        answer: 0,
+        explanation: "ISBAR（Introduction, Situation, Background, Assessment, Recommendation）能確保到院交班精準、簡潔且不遺漏重要醫療資訊。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 140, chapter: "Ch11-13",
+        question: "比較「熱衰竭（Heat Exhaustion）」與「中暑（Heat Stroke）」的臨床特徵，最關鍵的鑑別差異為何？",
+        options: [
+          "熱衰竭病人通常意識清醒、大量出汗皮膚濕冷；中暑病人核心體溫常 > 40℃ 且必然伴隨「中樞神經系統異常（意識混亂、譫妄、抽搐或昏迷）」",
+          "熱衰竭一定會昏迷；中暑意識一定完全清醒",
+          "中暑病人體溫通常低於 36℃",
+          "兩者皆不需降溫，多喝鹽水即可"
+        ],
+        answer: 0,
+        explanation: "「體溫過高（>40℃）合併中樞神經功能異常」是中暑最核心的診斷特徵，死亡率極高，須立即啟動積極快速降溫。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 141, chapter: "Ch11-13",
+        question: "現場遇到疑似「中暑（Heat Stroke）」體溫高達 41℃ 且意識混亂的危急病人，首要的急救原則為何？",
+        options: [
+          "立即移至陰涼處、移除過多衣物，採取積極快速降溫（如冷水浸泡、或全身噴灑冷水搭配強力吹風、冰敷頸/腋/鼠蹊大血管處）並儘速送醫",
+          "給予退燒藥並蓋上厚棉被發汗",
+          "強行灌入大量冰水",
+          "原地等待體溫自然下降"
+        ],
+        answer: 0,
+        explanation: "中暑的急救核心是「快速降溫（Cool First, Transport Second 或同步積極降溫）」，以降低多重器官衰竭與死亡風險；意識不清者禁口服喝水。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 142, chapter: "Ch11-13",
+        question: "在寒冷山區救獲一名嚴重「低體溫（失溫，核心體溫 < 32℃）」且意識模糊的登山客，下列處置原則何者最正確？",
+        options: [
+          "立即用力揉搓其四肢並讓其泡進滾燙熱水",
+          "移至避風處、小心剪除潮濕衣物、覆蓋乾燥毛毯被動保暖，且「搬運動作務必極度輕柔」，避免劇烈震動誘發心室顫動（VF）",
+          "請病人喝烈酒暖身",
+          "不需評估呼吸脈搏，直接開始跑步熱身"
+        ],
+        answer: 1,
+        explanation: "嚴重失溫者的心肌極度敏感，粗魯搬運或劇烈揉搓四肢極易誘發致命性心室顫動（VF），應輕柔平躺搬運、移除濕衣並給予溫和回溫，評估脈搏時應延長至 30–45 秒確認。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 143, chapter: "Ch11-13",
+        question: "面對一名剛被救上岸、無呼吸無脈搏的「溺水（Drowning）」傷患，急救處置上應特別強調哪一點？",
+        options: [
+          "先花 2 分鐘用力按壓腹部把肺裡的水全部壓出來",
+          "溺水主因為缺氧，應優先確保呼吸道暢通與給予有效人工通氣（傳統 CPR 包含通氣，而非僅壓胸），同時注意頸椎保護與保暖",
+          "將傷患倒吊拍背排乾積水",
+          "溺水者不可使用 AED"
+        ],
+        answer: 1,
+        explanation: "溺水是缺氧性心跳停止，人工呼吸通氣至關重要，切忌浪費時間壓腹排水（反易造成嘔吐吸入）；擦乾胸壁後仍應正常使用 AED。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 144, chapter: "Ch11-13",
+        question: "登山客不慎遭臺灣常見毒蛇咬傷右小腿，下列現場急救處置何者「正確」？",
+        options: [
+          "保持鎮靜減少活動、脫除患肢戒指手錶等束縛物、以彈性繃帶適度包紮（依毒蛇種類規範）並讓患肢低於心臟、記下蛇的特徵與咬傷時間儘速送醫",
+          "立即以小刀切開傷口呈十字形並用嘴吸出毒液",
+          "在傷口上方綁上戰術止血帶完全阻斷血流",
+          "以冰塊直接長時間冰敷傷口"
+        ],
+        answer: 0,
+        explanation: "毒蛇咬傷「五不」原則：不切開、不吸吮、不冰敷、不綁止血帶、不飲酒或塗草藥；應保持冷靜、移除飾品、患肢低於心臟固定並儘速送醫施打抗蛇毒血清。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 145, chapter: "Ch11-13",
+        question: "民眾在郊外遭蜜蜂螫傷，皮膚上仍留有蜂針與毒囊，現場最正確的移除方式為何？",
+        options: [
+          "用鑷子緊緊夾住毒囊用力拔出",
+          "以卡片邊緣（如健保卡）或鈍器平貼皮膚「輕輕刮除」蜂針與毒囊，避免擠壓毒囊注入更多毒液，再局部冰敷並觀察有無過敏反應",
+          "用手指直接捏碎毒囊",
+          "用火燒灼傷口"
+        ],
+        answer: 1,
+        explanation: "用鑷子夾取容易擠壓毒囊導致更多毒液進入體內，應以卡片邊緣順勢刮除，並密切注意是否引發過敏性休克。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 146, chapter: "Ch11-13",
+        question: "在野外地區發生緊急救護案件，因距離醫院遙遠且地形險峻，EMT-1 在等待支援或後送期間最應落實何種照護？",
+        options: [
+          "持續保暖防失溫、定期再評估生命徵象、妥善傷口照護與補水（若清醒無禁忌）",
+          "將傷患獨自留在原地，自己先下山叫人",
+          "不需做任何紀錄",
+          "讓傷患自行步行下山"
+        ],
+        answer: 0,
+        explanation: "野外救護後送時間長，環境控制（防失溫／防曬）、持續監測與妥善固定是維持傷患穩定的關鍵。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 147, chapter: "Ch11-13",
+        question: "高海拔登山客出現劇烈頭痛、噁心、呼吸困難、咳粉紅色泡沫痰，且休息時亦喘不過氣，最可能發生「高山肺水腫（HAPE）」。最根本有效的現場處置為何？",
+        options: [
+          "立即降低海拔高度（下撤），並給予高濃度氧氣",
+          "繼續往上爬以適應高度",
+          "原地睡覺休息到天亮",
+          "多喝咖啡提神"
+        ],
+        answer: 0,
+        explanation: "嚴重高山症（高山肺水腫 HAPE、高山腦水腫 HACE）最關鍵的救命處置為「立即下降海拔高度」與給氧。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+      {
+        id: 148, chapter: "Ch11-13",
+        question: "當救護人員執行醫院間病人轉送（轉診）前，最應確認的事項不包含下列何者？",
+        options: [
+          "確認轉診單、病歷摘要與接收醫院已同意收治",
+          "評估病人生命徵象是否穩定，確認車上氧氣存量與裝備足以支應轉送全程",
+          "確認隨車人員資格符合法規（如加護救護車須有醫/護/EMT-2以上）",
+          "不需過問病人病情，直接把人推上車開走即可"
+        ],
+        answer: 3,
+        explanation: "轉送前務必確實交班、確認文件、評估病人穩定度與車上氧氣電量存量，確保轉送過程安全無虞。",
+        reference: "Ch11-13 行為急症、轉診與環境急症"
+      },
+
+      // ==================== Ch14-16 空中救護、核生化與大量傷病患 (12題: id 149-160) ====================
+      {
+        id: 149, chapter: "Ch14-16",
+        question: "執行空中救護交接傷病患時，接近正在運轉中的直升機，下列哪一項安全接近原則最正確？",
+        options: [
+          "在機組員手勢允許下，由直升機「前側面（約 10 點鐘或 2 點鐘方向）」彎腰低頭接近，絕對禁止靠近機尾的尾旋翼",
+          "直接從直升機正後方快速衝向機艙",
+          "高舉點滴架或長背板快步跑向直升機",
+          "不需等待機組員指示，直升機一落地就立刻衝過去"
+        ],
+        answer: 0,
+        explanation: "直升機尾旋翼高速旋轉時肉眼幾乎看不見且極具致命性，必須等機組員示意後，由駕駛員視線可及之前側面（10 點／2 點鐘方向）低頭彎腰接近，不可高舉長形物品。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 150, chapter: "Ch14-16",
+        question: "依據波以耳定律（Boyle's Law），隨著空中救護飛行高度上升、大氣壓力下降，病人體內或醫療器材中的密閉氣體體積會如何變化？",
+        options: [
+          "體積膨脹（因此氣胸可能惡化、氣囊壓力會上升）",
+          "體積縮小一半",
+          "完全沒有變化",
+          "氣體會直接液化"
+        ],
+        answer: 0,
+        explanation: "高空低壓會使密閉氣體膨脹，對未減壓之氣胸、氣腹、腸阻塞及充氣式護木或氣管內管氣囊均會產生壓力上升風險，須特別注意。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 151, chapter: "Ch14-16",
+        question: "接獲疑似「核生化（CBRN）或毒性化學物質外洩」災害案件抵達現場時，救護車應優先停放於何種相對位置？",
+        options: [
+          "下風處且地勢低窪處",
+          "上風處且地勢較高處，保持安全距離並等待專業毒災／消防除污單位建立警戒區",
+          "直接開進煙霧中心搶救",
+          "停在化學槽車正旁邊"
+        ],
+        answer: 1,
+        explanation: "多數毒氣比空氣重且隨風擴散，故救護人員務必站在「上風、高處、安全距離外」，切忌在無適當防護下貿然進入熱區。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 152, chapter: "Ch14-16",
+        question: "核生化（CBRN）事故現場作業區域分為「熱區、暖區、冷區」。一般未著 A/B 級防護衣之醫療救護站與救護車後送區應設立於哪一區？",
+        options: [
+          "熱區（污染區）",
+          "暖區（除污區）",
+          "冷區（安全區／救護區），且傷患必須於暖區完成除污後方可進入冷區接受一般救護與後送",
+          "任意區域皆可"
+        ],
+        answer: 2,
+        explanation: "熱區為災害污染核心、暖區為除污走廊、冷區為安全指揮與醫療救護區；傷患未除污絕不可直接送上一般救護車以免造成二次污染。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 153, chapter: "Ch14-16",
+        question: "面對游離輻射外洩事件時，救護人員保護自身減少輻射暴露劑量的「輻射防護三原則」為何？",
+        options: [
+          "時間（縮短暴露時間）、距離（遠離輻射源）、屏蔽（利用鉛板或混凝土阻隔）",
+          "沖水、塗藥、包紮",
+          "戴外科口罩、戴手套、穿反光背心",
+          "憋氣、閉眼、蹲下"
+        ],
+        answer: 0,
+        explanation: "外曝輻射防護三大原則：縮短時間（Time）、增加距離（Distance）、善用屏蔽（Shielding）。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 154, chapter: "Ch14-16",
+        question: "在大量傷病患（MCI）現場指揮系統（ICS）中，第一輛到達現場的救護車人員，首要任務為何？",
+        options: [
+          "立刻挑最重傷的一個人載走，不需回報現場狀況",
+          "先建立初期現場指揮、快速環視評估災情與預估傷患人數，立即向 119 勤務中心回報（METHANE 等資訊）請求支援並展開初期檢傷",
+          "留在車上等長官來再下車",
+          "專心為單一 OHCA 傷患執行 30 分鐘 CPR"
+        ],
+        answer: 1,
+        explanation: "大量傷病患首車抵達時應「先指揮回報、再檢傷分類」，迅速啟動支援與建立秩序，而非直接載走一人導致現場資訊中斷。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 155, chapter: "Ch14-16",
+        question: "使用成人「START 檢傷分類法」時，檢傷官首先對現場大喊「可以自己走的人請走到安全區集合！」。能夠自行走到指定區域的傷患，應先歸類為何種顏色？",
+        options: ["紅牌（第一優先）", "黃牌（第二優先）", "綠牌（輕傷／第三優先）", "黑牌（死亡）"],
+        answer: 2,
+        explanation: "START 檢傷第一步為「行動能力」：凡能自行行走者一律先歸類為「綠牌（輕傷）」，後續再於輕傷區進行二次評估。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 156, chapter: "Ch14-16",
+        question: "【START 檢傷情境題】無法行走的成人傷患：沒有呼吸 → 救護員協助徒手打開呼吸道後，傷患「恢復自主呼吸」。請問應給予何種顏色檢傷牌？",
+        options: ["黑牌", "紅牌（第一優先）", "黃牌（第二優先）", "綠牌"],
+        answer: 1,
+        explanation: "START 流程：無呼吸 → 打開呼吸道 → 若恢復呼吸即判「紅牌」；若仍無呼吸則判「黑牌」。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 157, chapter: "Ch14-16",
+        question: "【START 檢傷情境題】無法行走的成人傷患：有自主呼吸但呼吸速率為 36 次/分。依據 START 流程應立即給予何種顏色檢傷牌？",
+        options: ["綠牌", "黃牌", "紅牌（第一優先）", "黑牌"],
+        answer: 2,
+        explanation: "START 呼吸評估（R）：呼吸速率 > 30 次/分者，直接判定為「紅牌（第一優先）」，無需再測灌流與意識。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 158, chapter: "Ch14-16",
+        question: "【START 檢傷情境題】無法行走的成人傷患：呼吸速率 22 次/分、橈動脈摸不到（或微血管充填時間 > 2 秒）。應給予何種顏色檢傷牌？",
+        options: ["紅牌（第一優先）", "黃牌（第二優先）", "綠牌", "黑牌"],
+        answer: 0,
+        explanation: "START 灌流評估（P）：呼吸 ≤ 30 次/分後檢查灌流，若無橈動脈或微血管充填時間 > 2 秒，判定為「紅牌」（同時控制大出血）。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 159, chapter: "Ch14-16",
+        question: "【START 檢傷情境題】無法行走的成人傷患（疑似大腿骨折）：呼吸 20 次/分、橈動脈清晰可觸及（CRT < 2 秒）、能清楚聽從簡單指令（如「請握緊我的手」）。應給予何種顏色檢傷牌？",
+        options: ["紅牌（第一優先）", "黃牌（第二優先／延遲）", "綠牌（輕傷）", "黑牌"],
+        answer: 1,
+        explanation: "無法行走，但呼吸（≤30）、灌流（有橈動脈/CRT≤2秒）、意識（能遵從簡單指令）三項皆正常者，判定為「黃牌（延遲／第二優先）」。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      },
+      {
+        id: 160, chapter: "Ch14-16",
+        question: "針對小兒（約 1–8 歲）使用的「JumpSTART 檢傷分類法」，相較於成人 START 檢傷，下列哪一項是最具代表性的差異處置？",
+        options: [
+          "無呼吸的兒童打開呼吸道後若仍無呼吸，會先檢查有無脈搏；若「有脈搏但無呼吸」，會先給予 5 次人工呼吸（搶救通氣），恢復呼吸判紅牌、仍無才判黑牌",
+          "小兒一律全部判為綠牌",
+          "小兒呼吸速率標準與成人完全相同（>30次/分即紅牌）",
+          "小兒不需要評估意識狀態"
+        ],
+        answer: 0,
+        explanation: "兒童心跳停止多源於呼吸衰竭缺氧，故 JumpSTART 對於「無呼吸但有脈搏」的病童會給予 5 次人工呼吸，且正常呼吸速率區間為 15–45 次/分（<15 或 >45 為紅牌）。",
+        reference: "Ch14-16 空中救護、核生化與大量傷病患"
+      }
+    ];
+
+    /* ==========================================================================
+       二、狀態與 LocalStorage 管理
+       ========================================================================== */
+    const STORAGE_KEY = "emt1_160_simulator_v2";
+
+    function loadUserStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { attempts: 0, bestScore: null, wrongIds: [], seenIds: [], history: [] };
+        const p = JSON.parse(raw);
+        return {
+          attempts: Number(p.attempts) || 0,
+          bestScore: p.bestScore !== null && p.bestScore !== undefined ? Number(p.bestScore) : null,
+          wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
+          seenIds: Array.isArray(p.seenIds) ? p.seenIds : [],
+          history: Array.isArray(p.history) ? p.history : []
+        };
+      } catch (e) {
+        return { attempts: 0, bestScore: null, wrongIds: [], seenIds: [], history: [] };
+      }
+    }
+
+    function saveUserStats(stats) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
+    }
+
+    let userStats = loadUserStats();
+    let browseAllExpanded = false;
+    let lastWrongQuestions = [];
+
+    let examState = {
+      mode: "mock",
+      instantFeedback: false,
+      shuffleOptions: true,
+      autoRemoveWrong: true,
+      questions: [],
+      currentIndex: 0,
+      answers: {},
+      flagged: new Set(),
+      remainingSec: 3000,
+      elapsedSec: 0,
+      timerId: null,
+      finished: false,
+      lastConfig: null
+    };
+
+    /* ==========================================================================
+       三、DOM 參照與通用工具
+       ========================================================================== */
+    const views = {
+      setup: document.getElementById("setupView"),
+      exam: document.getElementById("examView"),
+      result: document.getElementById("resultView")
+    };
+
+    const el = {
+      brandHomeBtn: document.getElementById("brandHomeBtn"),
+      headerBackBtn: document.getElementById("headerBackBtn"),
+      examStickyBar: document.getElementById("examStickyBar"),
+      dashPracticed: document.getElementById("dashPracticed"),
+      dashProgressPct: document.getElementById("dashProgressPct"),
+      dashProgressFill: document.getElementById("dashProgressFill"),
+      dashBestScore: document.getElementById("dashBestScore"),
+      dashAttempts: document.getElementById("dashAttempts"),
+      dashWrongCount: document.getElementById("dashWrongCount"),
+      tabWrongPill: document.getElementById("tabWrongPill"),
+      resetAllStatsBtn: document.getElementById("resetAllStatsBtn"),
+      // Mock
+      mockPreferUnseen: document.getElementById("mockPreferUnseen"),
+      mockShuffleOpts: document.getElementById("mockShuffleOpts"),
+      startMockBtn: document.getElementById("startMockBtn"),
+      // Practice
+      chapterGrid: document.getElementById("chapterGrid"),
+      selectAllChBtn: document.getElementById("selectAllChBtn"),
+      clearAllChBtn: document.getElementById("clearAllChBtn"),
+      practiceCountSelect: document.getElementById("practiceCountSelect"),
+      practiceInstantToggle: document.getElementById("practiceInstantToggle"),
+      practiceShuffleToggle: document.getElementById("practiceShuffleToggle"),
+      practiceUnseenToggle: document.getElementById("practiceUnseenToggle"),
+      startPracticeBtn: document.getElementById("startPracticeBtn"),
+      // Wrong
+      wrongBadgeStatus: document.getElementById("wrongBadgeStatus"),
+      wrongAutoRemoveToggle: document.getElementById("wrongAutoRemoveToggle"),
+      wrongInstantToggle: document.getElementById("wrongInstantToggle"),
+      startWrongBtn: document.getElementById("startWrongBtn"),
+      clearWrongBtn: document.getElementById("clearWrongBtn"),
+      wrongPreviewList: document.getElementById("wrongPreviewList"),
+      // Browse
+      browseChapterFilter: document.getElementById("browseChapterFilter"),
+      browseSearchInput: document.getElementById("browseSearchInput"),
+      browseResultCount: document.getElementById("browseResultCount"),
+      browseList: document.getElementById("browseList"),
+      toggleAllBrowseAnsBtn: document.getElementById("toggleAllBrowseAnsBtn"),
+      // Exam
+      examModeBadge: document.getElementById("examModeBadge"),
+      timerBox: document.getElementById("timerBox"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      progressFill: document.getElementById("progressFill"),
+      progressText: document.getElementById("progressText"),
+      mobileSheetBtn: document.getElementById("mobileSheetBtn"),
+      closeSheetBtn: document.getElementById("closeSheetBtn"),
+      sheetCard: document.getElementById("sheetCard"),
+      submitExamBtn: document.getElementById("submitExamBtn"),
+      qNumberBadge: document.getElementById("qNumberBadge"),
+      qChapterBadge: document.getElementById("qChapterBadge"),
+      flagBtn: document.getElementById("flagBtn"),
+      flagBtnText: document.getElementById("flagBtnText"),
+      questionText: document.getElementById("questionText"),
+      optionsList: document.getElementById("optionsList"),
+      instantExplanation: document.getElementById("instantExplanation"),
+      expStatusText: document.getElementById("expStatusText"),
+      expRefText: document.getElementById("expRefText"),
+      expBodyText: document.getElementById("expBodyText"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      sheetGrid: document.getElementById("sheetGrid"),
+      // Result
+      scoreRing: document.getElementById("scoreRing"),
+      finalScoreNum: document.getElementById("finalScoreNum"),
+      passStatusBadge: document.getElementById("passStatusBadge"),
+      resultHeadline: document.getElementById("resultHeadline"),
+      resultSubtext: document.getElementById("resultSubtext"),
+      resCorrectCount: document.getElementById("resCorrectCount"),
+      resAccuracy: document.getElementById("resAccuracy"),
+      resTimeSpent: document.getElementById("resTimeSpent"),
+      chapterBars: document.getElementById("chapterBars"),
+      reviewFilterTabs: document.getElementById("reviewFilterTabs"),
+      reviewList: document.getElementById("reviewList"),
+      retryWrongBtn: document.getElementById("retryWrongBtn"),
+      retryExamBtn: document.getElementById("retryExamBtn"),
+      backHomeBtn: document.getElementById("backHomeBtn"),
+      // Modal
+      customModal: document.getElementById("customModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBody: document.getElementById("modalBody"),
+      modalCancelBtn: document.getElementById("modalCancelBtn"),
+      modalConfirmBtn: document.getElementById("modalConfirmBtn")
+    };
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickQuestions(pool, count, preferUnseen) {
+      if (!preferUnseen) {
+        return shuffleArray(pool).slice(0, Math.min(count, pool.length));
+      }
+      const seenSet = new Set(userStats.seenIds);
+      const unseen = shuffleArray(pool.filter(q => !seenSet.has(q.id)));
+      const seen = shuffleArray(pool.filter(q => seenSet.has(q.id)));
+      return [...unseen, ...seen].slice(0, Math.min(count, pool.length));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    let modalCallback = null;
+    function showModal({ title, body, confirmText = "確認", showCancel = true, onConfirm = null }) {
+      el.modalTitle.textContent = title;
+      el.modalBody.textContent = body;
+      el.modalConfirmBtn.textContent = confirmText;
+      el.modalCancelBtn.classList.toggle("hidden", !showCancel);
+      modalCallback = onConfirm;
+      el.customModal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      el.customModal.classList.add("hidden");
+      modalCallback = null;
+    }
+
+    el.modalCancelBtn.addEventListener("click", closeModal);
+    el.modalConfirmBtn.addEventListener("click", () => {
+      const cb = modalCallback;
+      closeModal();
+      if (cb) cb();
+    });
+
+    /* ==========================================================================
+       四、視圖切換與主選單初始化
+       ========================================================================== */
+    function switchView(name) {
+      Object.keys(views).forEach(k => views[k].classList.toggle("hidden", k !== name));
+      el.examStickyBar.classList.toggle("hidden", name !== "exam");
+      el.headerBackBtn.classList.toggle("hidden", name === "setup");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDashboard() {
+      userStats = loadUserStats();
+      const practiced = userStats.seenIds.length;
+      const pct = Math.round((practiced / QUESTION_BANK.length) * 100);
+      el.dashPracticed.textContent = practiced;
+      el.dashProgressPct.textContent = `${pct}%`;
+      el.dashProgressFill.style.width = `${pct}%`;
+      el.dashBestScore.textContent = userStats.bestScore !== null ? `${userStats.bestScore} 分` : "--";
+      el.dashAttempts.textContent = userStats.attempts;
+      el.dashWrongCount.textContent = userStats.wrongIds.length;
+      el.tabWrongPill.textContent = userStats.wrongIds.length;
+      el.wrongBadgeStatus.textContent = `目前 ${userStats.wrongIds.length} 題錯題`;
+      el.startWrongBtn.disabled = userStats.wrongIds.length === 0;
+      el.clearWrongBtn.disabled = userStats.wrongIds.length === 0;
+      renderWrongPreview();
+    }
+
+    function initChapterUI() {
+      el.chapterGrid.innerHTML = "";
+      el.browseChapterFilter.innerHTML = `<option value="all">全部章節（${QUESTION_BANK.length} 題）</option>`;
+
+      CHAPTER_LIST.forEach(ch => {
+        const count = QUESTION_BANK.filter(q => q.chapter === ch.id).length;
+
+        // 練習勾選卡
+        const label = document.createElement("label");
+        label.className = "chapter-card checked";
+        label.innerHTML = `
+          <input type="checkbox" value="${ch.id}" checked>
+          <div class="ch-meta">
+            <span>${ch.name}</span>
+            <span class="ch-count">${count} 題</span>
+          </div>
+        `;
+        const cb = label.querySelector("input");
+        cb.addEventListener("change", () => label.classList.toggle("checked", cb.checked));
+        el.chapterGrid.appendChild(label);
+
+        // 速查下拉選單
+        const opt = document.createElement("option");
+        opt.value = ch.id;
+        opt.textContent = `${ch.name}（${count} 題）`;
+        el.browseChapterFilter.appendChild(opt);
+      });
+    }
+
+    // 四大模式分頁切換
+    document.querySelectorAll(".mode-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["mock", "practice", "wrong", "browse"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+        if (target === "browse") renderBrowseList();
+        if (target === "wrong") renderWrongPreview();
+      });
+    });
+
+    function renderWrongPreview() {
+      const wrongQs = QUESTION_BANK.filter(q => userStats.wrongIds.includes(q.id));
+      el.wrongPreviewList.innerHTML = "";
+      if (wrongQs.length === 0) {
+        el.wrongPreviewList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">目前沒有錯題紀錄，繼續保持！</p>`;
+        return;
+      }
+      wrongQs.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "browse-item";
+        div.innerHTML = `
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-red">#${q.id}</span>
+            <span class="badge badge-navy">${q.reference}</span>
+          </div>
+          <div class="browse-q">${q.question}</div>
+          <div style="font-size:0.86rem; color:var(--teal); font-weight:700;">正確答案：(${LETTERS[q.answer]}) ${q.options[q.answer]}</div>
+        `;
+        el.wrongPreviewList.appendChild(div);
+      });
+    }
+
+    function renderBrowseList() {
+      const chVal = el.browseChapterFilter.value;
+      const kw = el.browseSearchInput.value.trim().toLowerCase();
+      const filtered = QUESTION_BANK.filter(q => {
+        if (chVal !== "all" && q.chapter !== chVal) return false;
+        if (!kw) return true;
+        return (
+          q.question.toLowerCase().includes(kw) ||
+          q.explanation.toLowerCase().includes(kw) ||
+          q.reference.toLowerCase().includes(kw) ||
+          q.options.some(o => o.toLowerCase().includes(kw))
+        );
+      });
+
+      el.browseResultCount.textContent = `顯示 ${filtered.length} 題`;
+      el.browseList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        el.browseList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:28px;">找不到符合「${kw}」的題目。</p>`;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const item = document.createElement("div");
+        item.className = "browse-item";
+        const optsHtml = q.options.map((o, i) => `<div><strong>(${LETTERS[i]})</strong> ${o}</div>`).join("");
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="badge badge-navy">題號 #${q.id}</span>
+              <span class="badge badge-teal">${q.reference}</span>
+            </div>
+            <button class="btn btn-outline btn-sm toggle-ans-btn">${browseAllExpanded ? "收合詳解" : "查看答案與詳解"}</button>
+          </div>
+          <div class="browse-q">${q.question}</div>
+          <div class="browse-opts">${optsHtml}</div>
+          <div class="browse-ans-box ${browseAllExpanded ? "" : "hidden"}">
+            <div style="font-weight:800; color:var(--teal-hover); margin-bottom:4px;">正確答案：(${LETTERS[q.answer]}) ${q.options[q.answer]}</div>
+            <div style="color:var(--text-secondary);"><strong>詳解：</strong>${q.explanation}</div>
+          </div>
+        `;
+        const btn = item.querySelector(".toggle-ans-btn");
+        const box = item.querySelector(".browse-ans-box");
+        btn.addEventListener("click", () => {
+          const isHidden = box.classList.toggle("hidden");
+          btn.textContent = isHidden ? "查看答案與詳解" : "收合詳解";
+        });
+        el.browseList.appendChild(item);
+      });
+    }
+
+    el.browseChapterFilter.addEventListener("change", renderBrowseList);
+    el.browseSearchInput.addEventListener("input", renderBrowseList);
+    el.toggleAllBrowseAnsBtn.addEventListener("click", () => {
+      browseAllExpanded = !browseAllExpanded;
+      renderBrowseList();
+    });
+
+    /* ==========================================================================
+       五、測驗引擎 (啟動、計時、作答、答題卡)
+       ========================================================================== */
+    function prepareQuestions(rawList, shouldShuffleOpts) {
+      return rawList.map(q => {
+        if (!shouldShuffleOpts) return { ...q, options: [...q.options] };
+        const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+        const shuffled = shuffleArray(indexed);
+        return {
+          ...q,
+          options: shuffled.map(x => x.text),
+          answer: shuffled.findIndex(x => x.isCorrect)
+        };
+      });
+    }
+
+    function startExam(config) {
+      stopTimer();
+      examState.lastConfig = config;
+      examState.mode = config.mode;
+      examState.instantFeedback = Boolean(config.instantFeedback);
+      examState.shuffleOptions = Boolean(config.shuffleOptions);
+      examState.autoRemoveWrong = config.autoRemoveWrong !== undefined ? config.autoRemoveWrong : true;
+      examState.questions = prepareQuestions(config.questions, examState.shuffleOptions);
+      examState.currentIndex = 0;
+      examState.answers = {};
+      examState.flagged = new Set();
+      examState.finished = false;
+      examState.elapsedSec = 0;
+
+      if (config.mode === "mock") {
+        examState.remainingSec = 50 * 60;
+        el.examModeBadge.textContent = "正式模擬考";
+        el.examModeBadge.className = "badge badge-red";
+      } else if (config.mode === "wrong") {
+        el.examModeBadge.textContent = "錯題特訓";
+        el.examModeBadge.className = "badge badge-amber";
+      } else {
+        el.examModeBadge.textContent = "章節練習";
+        el.examModeBadge.className = "badge badge-teal";
+      }
+
+      el.timerBox.classList.remove("urgent");
+      updateTimerDisplay();
+      startTimer();
+      renderQuestion();
+      renderAnswerSheet();
+      switchView("exam");
+    }
+
+    function startTimer() {
+      stopTimer();
+      examState.timerId = setInterval(() => {
+        examState.elapsedSec++;
+        if (examState.mode === "mock") {
+          examState.remainingSec--;
+          if (examState.remainingSec <= 300) el.timerBox.classList.add("urgent");
+          if (examState.remainingSec <= 0) {
+            updateTimerDisplay();
+            finishExam();
+            return;
+          }
+        }
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (examState.timerId) { clearInterval(examState.timerId); examState.timerId = null; }
+    }
+
+    function updateTimerDisplay() {
+      el.timerDisplay.textContent = formatTime(examState.mode === "mock" ? examState.remainingSec : examState.elapsedSec);
+    }
+
+    function renderQuestion() {
+      const idx = examState.currentIndex;
+      const total = examState.questions.length;
+      const q = examState.questions[idx];
+      const userAns = examState.answers[idx];
+      const isAnswered = userAns !== undefined;
+
+      el.progressFill.style.width = `${((idx + 1) / total) * 100}%`;
+      el.progressText.textContent = `${idx + 1} / ${total}`;
+      el.qNumberBadge.textContent = `第 ${idx + 1} 題`;
+      el.qChapterBadge.textContent = q.reference;
+      el.questionText.textContent = q.question;
+
+      const isFlagged = examState.flagged.has(idx);
+      el.flagBtn.classList.toggle("flagged", isFlagged);
+      el.flagBtnText.textContent = isFlagged ? "已標記不確定" : "標記不確定";
+
+      el.optionsList.innerHTML = "";
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+
+        if (examState.instantFeedback && isAnswered) {
+          btn.disabled = true;
+          if (optIdx === q.answer) btn.classList.add("correct");
+          else if (optIdx === userAns && userAns !== q.answer) btn.classList.add("wrong");
+        } else if (userAns === optIdx) {
+          btn.classList.add("selected");
+        }
+
+        btn.innerHTML = `<span class="option-letter">${LETTERS[optIdx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => selectOption(optIdx));
+        el.optionsList.appendChild(btn);
+      });
+
+      if (examState.instantFeedback && isAnswered) {
+        const isCorrect = userAns === q.answer;
+        el.instantExplanation.classList.remove("hidden", "is-correct", "is-wrong");
+        el.instantExplanation.classList.add(isCorrect ? "is-correct" : "is-wrong");
+        el.expStatusText.textContent = isCorrect ? "✓ 回答正確！" : `✕ 回答錯誤，正確答案為 (${LETTERS[q.answer]})`;
+        el.expRefText.textContent = q.reference;
+        el.expBodyText.textContent = q.explanation;
+      } else {
+        el.instantExplanation.classList.add("hidden");
+      }
+
+      el.prevBtn.disabled = idx === 0;
+      el.nextBtn.textContent = idx === total - 1 ? "完成並交卷 →" : "下一題 →";
+    }
+
+    function selectOption(optIdx) {
+      const idx = examState.currentIndex;
+      if (examState.instantFeedback && examState.answers[idx] !== undefined) return;
+      examState.answers[idx] = optIdx;
+      renderQuestion();
+      renderAnswerSheet();
+    }
+
+    function renderAnswerSheet() {
+      el.sheetGrid.innerHTML = "";
+      examState.questions.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "sheet-item";
+        btn.textContent = idx + 1;
+        if (idx === examState.currentIndex) btn.classList.add("current");
+        if (examState.flagged.has(idx)) btn.classList.add("flagged");
+
+        const userAns = examState.answers[idx];
+        if (userAns !== undefined) {
+          if (examState.instantFeedback) btn.classList.add(userAns === q.answer ? "correct" : "wrong");
+          else btn.classList.add("answered");
+        }
+
+        btn.addEventListener("click", () => {
+          examState.currentIndex = idx;
+          renderQuestion();
+          renderAnswerSheet();
+          el.sheetCard.classList.remove("open");
+        });
+        el.sheetGrid.appendChild(btn);
+      });
+    }
+
+    function requestSubmitExam() {
+      const total = examState.questions.length;
+      const answered = Object.keys(examState.answers).length;
+      const unanswered = total - answered;
+      showModal({
+        title: unanswered > 0 ? "尚有未作答題目" : "確認交卷",
+        body: unanswered > 0
+          ? `目前還有 ${unanswered} 題尚未作答（已答 ${answered} / ${total} 題）。確定要現在交卷計分嗎？`
+          : `您已完成全部 ${total} 題作答，確定要交卷查看成績與弱點分析嗎？`,
+        confirmText: "確定交卷",
+        onConfirm: finishExam
+      });
+    }
+
+    /* ==========================================================================
+       六、結算與弱點分析報告
+       ========================================================================== */
+    function finishExam() {
+      stopTimer();
+      examState.finished = true;
+
+      const total = examState.questions.length;
+      let correctCount = 0;
+      const chStats = {};
+      lastWrongQuestions = [];
+
+      const wrongSet = new Set(userStats.wrongIds);
+      const seenSet = new Set(userStats.seenIds);
+
+      examState.questions.forEach((q, idx) => {
+        const userAns = examState.answers[idx];
+        const isCorrect = userAns === q.answer;
+        seenSet.add(q.id);
+
+        if (!chStats[q.chapter]) chStats[q.chapter] = { total: 0, correct: 0 };
+        chStats[q.chapter].total++;
+
+        if (isCorrect) {
+          correctCount++;
+          chStats[q.chapter].correct++;
+          if (examState.autoRemoveWrong) wrongSet.delete(q.id);
+        } else {
+          wrongSet.add(q.id);
+          lastWrongQuestions.push(QUESTION_BANK.find(orig => orig.id === q.id));
+        }
+      });
+
+      const score = Math.round((correctCount / total) * 100);
+      const passed = score >= 70;
+
+      userStats.attempts += 1;
+      if (userStats.bestScore === null || score > userStats.bestScore) userStats.bestScore = score;
+      userStats.wrongIds = Array.from(wrongSet);
+      userStats.seenIds = Array.from(seenSet);
+      userStats.history.unshift({ date: new Date().toISOString(), mode: examState.mode, score, total });
+      userStats.history = userStats.history.slice(0, 30);
+      saveUserStats(userStats);
+
+      // 渲染總分儀表
+      el.finalScoreNum.textContent = score;
+      const deg = (score / 100) * 360;
+      const ringColor = passed ? "var(--teal)" : "var(--ems-red)";
+      el.scoreRing.style.background = `conic-gradient(${ringColor} ${deg}deg, #e2e8f0 ${deg}deg)`;
+      el.finalScoreNum.style.color = ringColor;
+
+      el.passStatusBadge.textContent = passed ? "✓ 通過檢定標準（≥ 70 分）" : "✕ 未達及格標準（< 70 分）";
+      el.passStatusBadge.className = passed ? "badge badge-teal" : "badge badge-red";
+      el.resultHeadline.textContent = passed ? "恭喜通過 EMT-1 學科模擬測驗！" : "距離及格還差一步，繼續加油！";
+      el.resultSubtext.textContent = passed
+        ? "您的表現已達 EMT-1 學科 70 分及格門檻，建議檢視下方弱點章節持續精進。"
+        : "請參考下方紅色標示之弱點章節，善用「一鍵重練本次錯題」快速補強。";
+
+      el.resCorrectCount.textContent = `${correctCount} / ${total}`;
+      el.resAccuracy.textContent = `${Math.round((correctCount / total) * 100)}%`;
+      el.resTimeSpent.textContent = formatTime(examState.elapsedSec);
+
+      // 各章節長條圖（低於 70% 以紅色警示）
+      el.chapterBars.innerHTML = "";
+      CHAPTER_LIST.forEach(ch => {
+        const st = chStats[ch.id];
+        if (!st) return;
+        const pct = Math.round((st.correct / st.total) * 100);
+        const isWeak = pct < 70;
+        const barColor = isWeak ? "var(--ems-red)" : "var(--teal)";
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-label" title="${ch.name}">${isWeak ? "⚠ " : ""}${ch.name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${barColor};"></div></div>
+          <div class="bar-stat" style="color:${barColor};">${pct}% (${st.correct}/${st.total})</div>
+        `;
+        el.chapterBars.appendChild(row);
+      });
+
+      el.retryWrongBtn.classList.toggle("hidden", lastWrongQuestions.length === 0);
+      setActiveReviewTab("all");
+      renderReviewList("all");
+      switchView("result");
+    }
+
+    function setActiveReviewTab(filter) {
+      el.reviewFilterTabs.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === filter));
+    }
+
+    function renderReviewList(filter) {
+      el.reviewList.innerHTML = "";
+      const items = examState.questions
+        .map((q, idx) => ({ q, idx, userAns: examState.answers[idx], isFlagged: examState.flagged.has(idx) }))
+        .filter(item => {
+          if (filter === "wrong") return item.userAns !== item.q.answer;
+          if (filter === "flagged") return item.isFlagged;
+          return true;
+        });
+
+      if (items.length === 0) {
+        el.reviewList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">此篩選條件下沒有題目。</p>`;
+        return;
+      }
+
+      items.forEach(({ q, idx, userAns, isFlagged }) => {
+        const isCorrect = userAns === q.answer;
+        const userAnsText = userAns !== undefined ? `(${LETTERS[userAns]}) ${q.options[userAns]}` : "未作答";
+        const correctAnsText = `(${LETTERS[q.answer]}) ${q.options[q.answer]}`;
+        const card = document.createElement("div");
+        card.className = `review-item ${isCorrect ? "is-correct" : "is-wrong"}`;
+        card.innerHTML = `
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+            <span class="badge ${isCorrect ? "badge-teal" : "badge-red"}">第 ${idx + 1} 題・${isCorrect ? "答對" : "答錯"}</span>
+            <span class="badge badge-navy">${q.reference}</span>
+            ${isFlagged ? '<span class="badge badge-amber">★ 已標記</span>' : ""}
+          </div>
+          <div style="font-weight:700; margin-bottom:10px;">${q.question}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.9rem; margin-bottom:10px;">
+            <div><strong style="color:var(--text-muted);">你的答案：</strong><span style="color:${isCorrect ? "var(--teal)" : "var(--ems-red)"}; font-weight:700;">${userAnsText}</span></div>
+            <div><strong style="color:var(--text-muted);">正確答案：</strong><span style="color:var(--teal); font-weight:700;">${correctAnsText}</span></div>
+          </div>
+          <div style="background:#f8fafc; padding:12px 14px; border-radius:8px; font-size:0.9rem; color:var(--text-secondary);">
+            <strong style="color:var(--navy);">教科書解析：</strong>${q.explanation}
+          </div>
+        `;
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       七、按鈕事件與鍵盤快捷鍵
+       ========================================================================== */
+    function goHomeWithConfirm() {
+      if (!views.exam.classList.contains("hidden") && !examState.finished) {
+        showModal({
+          title: "確定要離開測驗嗎？",
+          body: "目前正在作答中，返回主選單將會放棄本次測驗進度。",
+          confirmText: "離開測驗",
+          onConfirm: () => { stopTimer(); renderDashboard(); switchView("setup"); }
+        });
+      } else {
+        stopTimer(); renderDashboard(); switchView("setup");
+      }
+    }
+
+    el.brandHomeBtn.addEventListener("click", goHomeWithConfirm);
+    el.headerBackBtn.addEventListener("click", goHomeWithConfirm);
+    el.backHomeBtn.addEventListener("click", goHomeWithConfirm);
+
+    el.resetAllStatsBtn.addEventListener("click", () => {
+      showModal({
+        title: "重置所有練習紀錄",
+        body: "確定要清除已練習題數、歷史最高分與錯題本嗎？此動作無法復原。",
+        confirmText: "確定重置",
+        onConfirm: () => {
+          userStats = { attempts: 0, bestScore: null, wrongIds: [], seenIds: [], history: [] };
+          saveUserStats(userStats);
+          renderDashboard();
+        }
+      });
+    });
+
+    // 正式模擬考（依章節比例平衡抽取 50 題）
+    el.startMockBtn.addEventListener("click", () => {
+      const preferUnseen = el.mockPreferUnseen.checked;
+      const selected = [];
+      CHAPTER_LIST.forEach(ch => {
+        const chPool = QUESTION_BANK.filter(q => q.chapter === ch.id);
+        const quota = Math.max(3, Math.round((chPool.length / QUESTION_BANK.length) * 50));
+        selected.push(...pickQuestions(chPool, quota, preferUnseen));
+      });
+
+      // 精準調整至 50 題
+      let finalPool = shuffleArray(selected);
+      if (finalPool.length > 50) {
+        finalPool = finalPool.slice(0, 50);
+      } else if (finalPool.length < 50) {
+        const pickedIds = new Set(finalPool.map(q => q.id));
+        const rest = QUESTION_BANK.filter(q => !pickedIds.has(q.id));
+        finalPool.push(...pickQuestions(rest, 50 - finalPool.length, preferUnseen));
+      }
+
+      startExam({
+        mode: "mock",
+        questions: shuffleArray(finalPool),
+        instantFeedback: false,
+        shuffleOptions: el.mockShuffleOpts.checked,
+        autoRemoveWrong: true
+      });
+    });
+
+    // 章節全選 / 清除
+    el.selectAllChBtn.addEventListener("click", () => {
+      el.chapterGrid.querySelectorAll("input").forEach(cb => { cb.checked = true; cb.closest(".chapter-card").classList.add("checked"); });
+    });
+    el.clearAllChBtn.addEventListener("click", () => {
+      el.chapterGrid.querySelectorAll("input").forEach(cb => { cb.checked = false; cb.closest(".chapter-card").classList.remove("checked"); });
+    });
+
+    // 開始章節練習
+    el.startPracticeBtn.addEventListener("click", () => {
+      const chIds = Array.from(el.chapterGrid.querySelectorAll("input:checked")).map(cb => cb.value);
+      if (chIds.length === 0) {
+        showModal({ title: "請選擇章節", body: "請至少勾選一個教科書章節後再開始練習。", confirmText: "知道了", showCancel: false });
+        return;
+      }
+      const pool = QUESTION_BANK.filter(q => chIds.includes(q.chapter));
+      const countVal = el.practiceCountSelect.value;
+      const targetCount = countVal === "all" ? pool.length : Number(countVal);
+      const picked = pickQuestions(pool, targetCount, el.practiceUnseenToggle.checked);
+
+      startExam({
+        mode: "practice",
+        questions: picked,
+        instantFeedback: el.practiceInstantToggle.checked,
+        shuffleOptions: el.practiceShuffleToggle.checked,
+        autoRemoveWrong: true
+      });
+    });
+
+    // 錯題特訓
+    el.startWrongBtn.addEventListener("click", () => {
+      const wrongPool = shuffleArray(QUESTION_BANK.filter(q => userStats.wrongIds.includes(q.id)));
+      if (wrongPool.length === 0) return;
+      startExam({
+        mode: "wrong",
+        questions: wrongPool,
+        instantFeedback: el.wrongInstantToggle.checked,
+        shuffleOptions: true,
+        autoRemoveWrong: el.wrongAutoRemoveToggle.checked
+      });
+    });
+
+    el.clearWrongBtn.addEventListener("click", () => {
+      showModal({
+        title: "清空錯題本",
+        body: `確定要清空目前 ${userStats.wrongIds.length} 題錯題紀錄嗎？`,
+        confirmText: "確定清空",
+        onConfirm: () => {
+          userStats.wrongIds = [];
+          saveUserStats(userStats);
+          renderDashboard();
+        }
+      });
+    });
+
+    // 作答介面控制
+    el.flagBtn.addEventListener("click", () => {
+      const idx = examState.currentIndex;
+      examState.flagged.has(idx) ? examState.flagged.delete(idx) : examState.flagged.add(idx);
+      renderQuestion();
+      renderAnswerSheet();
+    });
+
+    el.prevBtn.addEventListener("click", () => {
+      if (examState.currentIndex > 0) { examState.currentIndex--; renderQuestion(); renderAnswerSheet(); }
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (examState.currentIndex < examState.questions.length - 1) {
+        examState.currentIndex++; renderQuestion(); renderAnswerSheet();
+      } else {
+        requestSubmitExam();
+      }
+    });
+
+    el.submitExamBtn.addEventListener("click", requestSubmitExam);
+    el.mobileSheetBtn.addEventListener("click", () => el.sheetCard.classList.toggle("open"));
+    el.closeSheetBtn.addEventListener("click", () => el.sheetCard.classList.remove("open"));
+
+    el.reviewFilterTabs.addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      setActiveReviewTab(btn.dataset.filter);
+      renderReviewList(btn.dataset.filter);
+    });
+
+    el.retryWrongBtn.addEventListener("click", () => {
+      if (lastWrongQuestions.length === 0) return;
+      startExam({
+        mode: "wrong",
+        questions: shuffleArray(lastWrongQuestions),
+        instantFeedback: true,
+        shuffleOptions: true,
+        autoRemoveWrong: true
+      });
+    });
+
+    el.retryExamBtn.addEventListener("click", () => {
+      if (!examState.lastConfig) return;
+      if (examState.lastConfig.mode === "mock") {
+        el.startMockBtn.click();
+      } else {
+        startExam({ ...examState.lastConfig, questions: shuffleArray(examState.lastConfig.questions) });
+      }
+    });
+
+    // 鍵盤快捷鍵
+    document.addEventListener("keydown", e => {
+      if (views.exam.classList.contains("hidden") || !el.customModal.classList.contains("hidden")) return;
+      const key = e.key.toLowerCase();
+      if (["1", "2", "3", "4"].includes(key)) selectOption(Number(key) - 1);
+      else if (["a", "b", "c", "d"].includes(key)) selectOption(key.charCodeAt(0) - 97);
+      else if (e.key === "ArrowLeft" && examState.currentIndex > 0) {
+        examState.currentIndex--; renderQuestion(); renderAnswerSheet();
+      } else if (e.key === "ArrowRight" && examState.currentIndex < examState.questions.length - 1) {
+        examState.currentIndex++; renderQuestion(); renderAnswerSheet();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        el.nextBtn.click();
+      } else if (key === "f") {
+        el.flagBtn.click();
+      }
+    });
+
+    // 啟動初始化
+    initChapterUI();
+    renderDashboard();
+  </script>
+</body>
+</html>
